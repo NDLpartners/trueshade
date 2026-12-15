@@ -18,6 +18,10 @@ Petite application web pour trouver la référence DMC Mouliné la plus proche d
 
 Les résultats sont **indicatifs**. La couleur mesurée dépend de la lumière, de l'appareil photo et de la brillance du fil. Les valeurs RGB de référence sont des valeurs communautaires approximatives. Elles n'ont jamais été mesurées sur un écheveau. Vérifie toujours sur un nuancier DMC réel.
 
+## Charte graphique
+
+Voir [charte.html](charte.html) : logo, palette, typographies, pictogrammes et motifs. Typographies libres sous SIL OFL 1.1 : Abril Fatface (TypeTogether), Sacramento (Astigmatic) et Alegreya Sans (Huerta Tipográfica), chargées depuis Google Fonts. Tous les dessins sont originaux.
+
 ## Source des couleurs
 
 [makebead/craft-color-codes](https://github.com/makebead/craft-color-codes) (fichier `dmc-floss.csv`), sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Les noms des couleurs sont en anglais, d'après la même source.
