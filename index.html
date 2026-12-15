@@ -42,6 +42,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 canvas,video{display:block;width:100%;height:auto;cursor:crosshair}
 .wrap{position:relative;width:100%}.wrap canvas{position:absolute;inset:0;height:100%;pointer-events:none}
 [hidden]{display:none!important}
+.note{margin:12px 0 0;padding:10px 14px;border:2.5px solid var(--line);border-radius:14px;background:var(--yel);color:#1d1b1b;font-size:15px;font-weight:500}.note a{color:#1d1b1b;font-weight:800}
 .hint{font-size:15px;color:var(--mut);margin:10px 0 0;font-weight:600}
 label.sl{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);margin-top:10px;font-weight:600}
 input[type=range]{flex:1;accent-color:var(--red);height:44px}
@@ -89,6 +90,7 @@ footer a{color:inherit}
 <label class="btn"><svg class="ico" width="22" height="22" aria-hidden="true"><use href="#p-photo"/></svg>Prendre une photo<input type="file" id="cam" accept="image/*" capture="environment"></label>
 <label class="btn"><svg class="ico" width="22" height="22" aria-hidden="true"><use href="#p-image"/></svg>Choisir une image<input type="file" id="pick" accept="image/*"></label>
 </div>
+<p class="note" id="camNote" hidden></p>
 <div class="row" id="liveRow" style="margin-top:12px" hidden>
 <button id="calib"><svg class="ico" width="22" height="22" aria-hidden="true"><use href="#p-lumiere"/></svg>Mémoriser le blanc (vise le papier)</button>
 <button id="freeze">Figer l'image</button>
@@ -191,14 +193,27 @@ $('pickCol').oninput=e=>manual(e.target.value);$('goHex').onclick=()=>manual($('
 
 let stream=null,vid=null,ov=null,timer=0,liveW=null;
 const sc=document.createElement('canvas'),sx=sc.getContext('2d',{willReadFrequently:true});
-if(window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)$('live').hidden=false;
+const ONLINE='https://ndlpartners.github.io/trueshade/';
+const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const camAllowed=(()=>{try{const f=document.permissionsPolicy||document.featurePolicy;return f&&f.allowsFeature?f.allowsFeature('camera'):true}catch(e){return true}})();
+function note(html){const n=$('camNote');n.innerHTML=html;n.hidden=!html}
+const onlineLink=`<a href="${ONLINE}" target="_blank" rel="noopener">ouvre TrueShade en ligne</a>`;
+if(!window.isSecureContext)note('La caméra en direct exige une page sécurisée (adresse en https). '+onlineLink+' ou utilise « Prendre une photo ».');
+else if(framed&&!camAllowed)note('Ici, l’aperçu bloque la caméra en direct. Pour viser en direct, '+onlineLink+'. « Prendre une photo » fonctionne partout.');
+else if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))note('Ce navigateur ne donne pas accès à la caméra en direct. Utilise « Prendre une photo ».');
+else $('live').hidden=false;
+const camErr=e=>({NotAllowedError:'Accès à la caméra refusé. Autorise la caméra pour ce site (icône à gauche de l’adresse, ou Réglages > Safari > Appareil photo sur iPhone), puis réessaie.',SecurityError:'Le navigateur bloque la caméra sur cette page. '+onlineLink+'.',NotFoundError:'Aucune caméra trouvée sur cet appareil.',NotReadableError:'La caméra est déjà utilisée par une autre application. Ferme-la puis réessaie.',AbortError:'La caméra n’a pas pu démarrer. Réessaie.'}[e&&e.name]||('Caméra indisponible ('+((e&&e.name)||'erreur inconnue')+').'))+' Tu peux aussi utiliser « Prendre une photo ».';
 const vtrack=()=>stream&&stream.getVideoTracks()[0];
 async function startLive(){if(stream)return;
+note('');$('status').textContent='Ouverture de la caméra…';
 try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}})}
-catch(e){$('status').textContent='Caméra refusée ou indisponible. Utilise « Prendre une photo ».';stream=null;return}
-vid=document.createElement('video');vid.playsInline=true;vid.muted=true;vid.setAttribute('playsinline','');vid.srcObject=stream;
+catch(e){if(e&&(e.name==='OverconstrainedError'||e.name==='NotFoundError'||e.name==='TypeError')){try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false})}catch(e2){e=e2}}
+if(!stream){stream=null;note(camErr(e));$('status').textContent='Caméra non active.';return}}
+vid=document.createElement('video');vid.playsInline=true;vid.muted=true;vid.autoplay=true;vid.setAttribute('playsinline','');vid.setAttribute('muted','');vid.setAttribute('autoplay','');vid.srcObject=stream;
 ov=document.createElement('canvas');const w=document.createElement('div');w.className='wrap';w.append(vid,ov);$('stage').replaceChildren(w);
 try{await vid.play()}catch(e){}
+setTimeout(()=>{if(stream&&!vid.videoWidth)note('La caméra est ouverte mais aucune image n’arrive. Touche l’image pour relancer, ou utilise « Prendre une photo ».')},3000);
+vid.onclick=()=>vid.play().catch(()=>{});
 liveW=null;$('liveRow').hidden=false;$('tapRow').hidden=true;$('live').hidden=true;
 $('status').textContent='Vise d\'abord la feuille blanche et touche « Mémoriser le blanc », puis vise le fil dans le cercle.';
 timer=setInterval(tick,250)}
