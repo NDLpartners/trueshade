@@ -213,7 +213,7 @@ html,body,button,label,canvas,li{touch-action:manipulation}
 
 <p class="warn">Image : l’appli regroupe les teintes de l’image (espace OKLab), puis donne pour chacune la référence la plus proche, sans doublon, en privilégiant ton stock si l’écart reste faible. Le minimum et le maximum du curseur sont calculés sur l’image : en dessous, les formes se confondent ; au-delà, une couleur de plus ne changerait presque rien ou ne couvrirait qu’un point. Le fond et les ombres comptent comme des couleurs : recadre l’image avant de l’importer.</p>
 <p class="cred">Perles : 1 212 teintes Miyuki Delica 11/0 en production (les 76 références arrêtées sont exclues). Couleur = moyenne de la photo officielle Miyuki de chaque perle : la teinte est juste, la nuance approximative ; les finitions métallisées, galvanisées, AB et doublées argent ne se résument pas à une couleur. Les rocailles rondes ne sont pas encore couvertes. Fils : 489 teintes DMC Mouliné Spécial, valeurs communautaires. Données : craft-color-codes par <a href="https://makebead.com/">MakeBead</a> (CC BY 4.0), noms en anglais. Typographie Inter (SIL OFL 1.1). Outil non affilié à DMC.</p>
-<p class="ver">TrueShade v1.19 · 17/12/2026<br>© 2026</p>
+<p class="ver">TrueShade v1.20 · 17/12/2026<br>© 2026</p>
 </section>
 </div>
 <nav aria-label="Sections"><button data-t="mes"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Mesurer</button><button data-t="img"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Image</button><button data-t="pal"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg>Palettes<span id="tabBadge"></span></button><button data-t="stk"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>Stock</button><button data-t="inf"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Infos</button></nav>
@@ -251,8 +251,9 @@ return s.map(v=>v/Math.max(1,k.length))}
 
 const byCode=new Map(P.map(p=>[p.code,p]));
 const SETS={db:'Perles Miyuki Delica',dmc:'Fils DMC'};
-const lbl=p=>p.ext?p.code.replace(/^TOHO /,'Toho '):p.custom?p.name:p.set==='db'?p.code.replace(/^DB0*(\d)/,'DB $1'):'DMC '+p.code;
-const short=p=>p.ext?p.code.replace(/^TOHO /,'Toho '):p.custom?(p.name.length>10?p.name.slice(0,9)+'…':p.name):p.set==='db'?p.code.replace(/^DB0*(\d)/,'DB $1'):p.code;
+const xnum=p=>p.code.replace(/^\S+ /,'');
+const lbl=p=>p.ext?p.brand+' '+xnum(p):p.custom?p.name:p.set==='db'?p.code.replace(/^DB0*(\d)/,'DB $1'):'DMC '+p.code;
+const short=p=>p.ext?(p.brand.length>5?p.brand.slice(0,4)+'.':p.brand)+' '+xnum(p):p.custom?(p.name.length>10?p.name.slice(0,9)+'…':p.name):p.set==='db'?p.code.replace(/^DB0*(\d)/,'DB $1'):p.code;
 let SET='db';try{if(localStorage.getItem('trueshade.set')==='dmc')SET='dmc'}catch(e){}
 let lastRGB=null;
 function setSet(v){SET=v;try{localStorage.setItem('trueshade.set',v)}catch(e){}
