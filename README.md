@@ -24,6 +24,9 @@ Voir [charte.html](charte.html) : logo, palette, typographies, pictogrammes et m
 
 ## Source des couleurs
 
+Perles : Miyuki Delica 11/0 (1 288 codes, dont 76 arrêtés, exclus des résultats), couleur moyenne des photos officielles Miyuki. Fils : DMC Mouliné.
+
+
 [makebead/craft-color-codes](https://github.com/makebead/craft-color-codes) (fichier `dmc-floss.csv`), sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Les noms des couleurs sont en anglais, d'après la même source.
 
 TrueShade n'est pas affilié à DMC. DMC est une marque de son propriétaire.
