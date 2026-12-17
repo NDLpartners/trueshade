@@ -206,14 +206,15 @@ html,body,button,label,canvas,li{touch-action:manipulation}
 <div class="manual"><input type="color" id="pickCol" value="#c8434e" aria-label="Couleur"><input type="text" id="hexIn" placeholder="#c8434e" aria-label="Code hexadécimal"><button id="goHex" class="small">Chercher</button></div>
 <h2>Catalogues</h2>
 <ul class="items" id="xList"></ul>
+<div class="palrow"><input type="password" id="xPass" placeholder="Phrase secrète" autocomplete="current-password" aria-label="Phrase secrète des catalogues privés" style="flex:2 1 150px"><button id="xUnlock" class="small">Déverrouiller</button></div>
 <label class="btn small" style="flex:none">Importer un catalogue<input type="file" id="xImp" accept=".json,application/json"></label>
-<p class="warn">Un catalogue importé (Toho…) reste dans ce navigateur, sur cet appareil : il n’est pas publié avec l’appli. Ses références s’ajoutent aux résultats, au stock et à l’onglet Image.</p>
+<p class="warn">Tes catalogues privés (Toho, Preciosa) sont chiffrés sur le site : la phrase secrète les déverrouille sur cet appareil. Un catalogue importé reste dans ce navigateur, sur cet appareil : il n’est pas publié avec l’appli. Ses références s’ajoutent aux résultats, au stock et à l’onglet Image.</p>
 <h2>À propos des résultats</h2>
 <p class="warn">Résultat indicatif, à vérifier sur un nuancier DMC réel : la lumière, l’appareil et la brillance du fil faussent la couleur, et les teintes de référence sont approximatives. ΔE (CIEDE2000) : sous 2, écart à peine visible ; de 2 à 5, visible côte à côte ; au-delà, autre teinte.</p>
 
 <p class="warn">Image : l’appli regroupe les teintes de l’image (espace OKLab), puis donne pour chacune la référence la plus proche, sans doublon, en privilégiant ton stock si l’écart reste faible. Le minimum et le maximum du curseur sont calculés sur l’image : en dessous, les formes se confondent ; au-delà, une couleur de plus ne changerait presque rien ou ne couvrirait qu’un point. Le fond et les ombres comptent comme des couleurs : recadre l’image avant de l’importer.</p>
 <p class="cred">Perles : 1 212 teintes Miyuki Delica 11/0 en production (les 76 références arrêtées sont exclues). Couleur = moyenne de la photo officielle Miyuki de chaque perle : la teinte est juste, la nuance approximative ; les finitions métallisées, galvanisées, AB et doublées argent ne se résument pas à une couleur. Les rocailles rondes ne sont pas encore couvertes. Fils : 489 teintes DMC Mouliné Spécial, valeurs communautaires. Données : craft-color-codes par <a href="https://makebead.com/">MakeBead</a> (CC BY 4.0), noms en anglais. Typographie Inter (SIL OFL 1.1). Outil non affilié à DMC.</p>
-<p class="ver">TrueShade v1.20 · 17/12/2026<br>© 2026</p>
+<p class="ver">TrueShade v1.21 · 17/12/2026<br>© 2026</p>
 </section>
 </div>
 <nav aria-label="Sections"><button data-t="mes"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Mesurer</button><button data-t="img"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Image</button><button data-t="pal"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg>Palettes<span id="tabBadge"></span></button><button data-t="stk"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>Stock</button><button data-t="inf"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Infos</button></nav>
@@ -275,6 +276,7 @@ const XKEY='trueshade.ext.v1';let EXT=[];
 try{const a=JSON.parse(localStorage.getItem(XKEY));if(Array.isArray(a))EXT=a}catch(e){}
 function addExt(cat){for(const[code,name,hex]of cat.items){if(byCode.has(code)||!/^#[0-9a-f]{6}$/i.test(hex))continue;const n=parseInt(hex.slice(1),16);
  const p={set:cat.kind==='fil'?'dmc':'db',ext:cat.id,brand:cat.brand,code,name,hex,disc:false,lab:lab(n>>16,n>>8&255,n&255)};P.push(p);byCode.set(code,p)}}
+/*PRELOAD*/
 EXT.forEach(addExt);
 function dropExt(id){for(let i=P.length-1;i>=0;i--)if(P[i].ext===id){byCode.delete(P[i].code);P.splice(i,1)}}
 /* ---------- Stock ---------- */
@@ -574,6 +576,19 @@ $('xImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
  const cat={id,brand:String(j.brand).slice(0,30),kind:j.kind==='fil'?'fil':'perle',items:j.items.filter(x=>Array.isArray(x)&&x.length>=3).map(x=>[String(x[0]).slice(0,30),String(x[1]).slice(0,80),String(x[2])])};
  EXT.push(cat);try{localStorage.setItem(XKEY,JSON.stringify(EXT))}catch(e){EXT.pop();toast('Mémoire du navigateur pleine');return}
  addExt(cat);renderExt();renderStock();if(lastRGB)match(lastRGB);if(IM)IM.maps={};toast(cat.items.length+' références '+cat.brand+' ajoutées')}catch(err){toast('Fichier de catalogue non reconnu')}};
+function useCat(cat){const old=EXT.find(c=>c.id===cat.id);if(old){dropExt(cat.id);EXT=EXT.filter(c=>c.id!==cat.id)}EXT.push(cat);addExt(cat)}
+const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+$('xUnlock').onclick=async()=>{const pw=$('xPass').value;if(!pw){$('xPass').focus();return}const btn=$('xUnlock');btn.disabled=true;btn.textContent='…';
+ try{const r=await fetch('catalogues.enc.json',{cache:'no-store'});if(!r.ok)throw'net';const e=await r.json();
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(e.salt),iterations:e.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},key,b64(e.ct))}catch(x){throw'pw'}
+  const j=JSON.parse(new TextDecoder().decode(pt));for(const c of j.catalogues)useCat(c);
+  try{localStorage.setItem(XKEY,JSON.stringify(EXT))}catch(x){}$('xPass').value='';renderExt();renderStock();if(lastRGB)match(lastRGB);if(IM)IM.maps={};
+  toast(j.catalogues.map(c=>c.brand).join(' + ')+' déverrouillés')}
+ catch(err){toast(err==='pw'?'Phrase incorrecte':'Fichier introuvable ici : ouvre l’appli en ligne')}
+ btn.disabled=false;btn.textContent='Déverrouiller'};
+$('xPass').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('xUnlock').click()}};
 $('xList').onclick=e=>{const b=e.target.closest('[data-xdel]');if(!b)return;const id=b.dataset.xdel;dropExt(id);EXT=EXT.filter(c=>c.id!==id);try{localStorage.setItem(XKEY,JSON.stringify(EXT))}catch(e){}
  renderExt();renderStock();if(lastRGB)match(lastRGB);toast('Catalogue retiré')};
 function tab(t){document.body.dataset.tab=t;if(t==='stk')requestAnimationFrame(drawWheel);if(t==='img'&&IM){imAnalyse();imRender()}document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t?'page':'false'))}
