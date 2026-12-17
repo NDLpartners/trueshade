@@ -204,12 +204,16 @@ html,body,button,label,canvas,li{touch-action:manipulation}
 <label class="sl">Taille de la zone <input type="range" id="rad" min="4" max="60" value="18"></label>
 <h2>Chercher une couleur</h2>
 <div class="manual"><input type="color" id="pickCol" value="#c8434e" aria-label="Couleur"><input type="text" id="hexIn" placeholder="#c8434e" aria-label="Code hexadécimal"><button id="goHex" class="small">Chercher</button></div>
+<h2>Catalogues</h2>
+<ul class="items" id="xList"></ul>
+<label class="btn small" style="flex:none">Importer un catalogue<input type="file" id="xImp" accept=".json,application/json"></label>
+<p class="warn">Un catalogue importé (Toho…) reste dans ce navigateur, sur cet appareil : il n’est pas publié avec l’appli. Ses références s’ajoutent aux résultats, au stock et à l’onglet Image.</p>
 <h2>À propos des résultats</h2>
 <p class="warn">Résultat indicatif, à vérifier sur un nuancier DMC réel : la lumière, l’appareil et la brillance du fil faussent la couleur, et les teintes de référence sont approximatives. ΔE (CIEDE2000) : sous 2, écart à peine visible ; de 2 à 5, visible côte à côte ; au-delà, autre teinte.</p>
 
 <p class="warn">Image : l’appli regroupe les teintes de l’image (espace OKLab), puis donne pour chacune la référence la plus proche, sans doublon, en privilégiant ton stock si l’écart reste faible. Le minimum et le maximum du curseur sont calculés sur l’image : en dessous, les formes se confondent ; au-delà, une couleur de plus ne changerait presque rien ou ne couvrirait qu’un point. Le fond et les ombres comptent comme des couleurs : recadre l’image avant de l’importer.</p>
 <p class="cred">Perles : 1 212 teintes Miyuki Delica 11/0 en production (les 76 références arrêtées sont exclues). Couleur = moyenne de la photo officielle Miyuki de chaque perle : la teinte est juste, la nuance approximative ; les finitions métallisées, galvanisées, AB et doublées argent ne se résument pas à une couleur. Les rocailles rondes ne sont pas encore couvertes. Fils : 489 teintes DMC Mouliné Spécial, valeurs communautaires. Données : craft-color-codes par <a href="https://makebead.com/">MakeBead</a> (CC BY 4.0), noms en anglais. Typographie Inter (SIL OFL 1.1). Outil non affilié à DMC.</p>
-<p class="ver">TrueShade v1.18 · 17/12/2026<br>© 2026</p>
+<p class="ver">TrueShade v1.19 · 17/12/2026<br>© 2026</p>
 </section>
 </div>
 <nav aria-label="Sections"><button data-t="mes"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Mesurer</button><button data-t="img"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Image</button><button data-t="pal"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg>Palettes<span id="tabBadge"></span></button><button data-t="stk"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>Stock</button><button data-t="inf"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Infos</button></nav>
@@ -247,8 +251,8 @@ return s.map(v=>v/Math.max(1,k.length))}
 
 const byCode=new Map(P.map(p=>[p.code,p]));
 const SETS={db:'Perles Miyuki Delica',dmc:'Fils DMC'};
-const lbl=p=>p.custom?p.name:p.set==='db'?p.code.replace(/^DB0*(\d)/,'DB $1'):'DMC '+p.code;
-const short=p=>p.custom?(p.name.length>10?p.name.slice(0,9)+'…':p.name):p.set==='db'?p.code.replace(/^DB0*(\d)/,'DB $1'):p.code;
+const lbl=p=>p.ext?p.code.replace(/^TOHO /,'Toho '):p.custom?p.name:p.set==='db'?p.code.replace(/^DB0*(\d)/,'DB $1'):'DMC '+p.code;
+const short=p=>p.ext?p.code.replace(/^TOHO /,'Toho '):p.custom?(p.name.length>10?p.name.slice(0,9)+'…':p.name):p.set==='db'?p.code.replace(/^DB0*(\d)/,'DB $1'):p.code;
 let SET='db';try{if(localStorage.getItem('trueshade.set')==='dmc')SET='dmc'}catch(e){}
 let lastRGB=null;
 function setSet(v){SET=v;try{localStorage.setItem('trueshade.set',v)}catch(e){}
@@ -265,6 +269,13 @@ try{const a=JSON.parse(localStorage.getItem(CKEY));if(Array.isArray(a))CUST=a}ca
 function addCustObj(c){const n=parseInt(c.hex.slice(1),16);const p={set:c.kind==='fil'?'dmc':'db',custom:true,code:c.id,name:c.name,hex:c.hex,disc:false,lab:lab(n>>16,n>>8&255,n&255)};P.push(p);byCode.set(p.code,p);return p}
 CUST.forEach(c=>{addCustObj(c).brand=c.brand||''});
 const saveCust=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CUST))}catch(e){}};
+/* ---------- Catalogues importés (usage privé, restent sur l'appareil) ---------- */
+const XKEY='trueshade.ext.v1';let EXT=[];
+try{const a=JSON.parse(localStorage.getItem(XKEY));if(Array.isArray(a))EXT=a}catch(e){}
+function addExt(cat){for(const[code,name,hex]of cat.items){if(byCode.has(code)||!/^#[0-9a-f]{6}$/i.test(hex))continue;const n=parseInt(hex.slice(1),16);
+ const p={set:cat.kind==='fil'?'dmc':'db',ext:cat.id,brand:cat.brand,code,name,hex,disc:false,lab:lab(n>>16,n>>8&255,n&255)};P.push(p);byCode.set(code,p)}}
+EXT.forEach(addExt);
+function dropExt(id){for(let i=P.length-1;i>=0;i--)if(P[i].ext===id){byCode.delete(P[i].code);P.splice(i,1)}}
 /* ---------- Stock ---------- */
 const SKEY='trueshade.stock.v1';let STOCK=new Set();
 try{const a=JSON.parse(localStorage.getItem(SKEY));if(Array.isArray(a))STOCK=new Set(a.filter(c=>byCode.has(c)))}catch(e){}
@@ -278,10 +289,10 @@ function renderStock(){const q=$('stQ').value.trim().toLowerCase(),sc=$('stScope
  let hits=q?pool.filter(p=>short(p).toLowerCase().replace(/\s/g,'').includes(q.replace(/\s|^db/g,''))||p.code.toLowerCase()===q||p.name.toLowerCase().includes(q)).slice(0,40):[];
  $('stHits').innerHTML=q?(hits.length?hits.map(p=>row(p,'st')).join(''):'<li class="empty">Aucune référence trouvée.</li>'):'';
  const own=[...STOCK].map(c=>byCode.get(c)).filter(Boolean).sort((a,b)=>a.set.localeCompare(b.set)||a.code.localeCompare(b.code,undefined,{numeric:true}));
- const nDb=own.filter(p=>p.set==='db'&&!p.custom).length,nC=own.filter(p=>p.custom).length;
- $('stCount').textContent=own.length?`${own.length} en stock · ${nDb} Miyuki · ${own.length-nDb-nC} DMC · ${nC} perso`:'';
+ const nDb=own.filter(p=>p.set==='db'&&!p.custom&&!p.ext).length,nC=own.filter(p=>p.custom).length,nX=own.filter(p=>p.ext).length;
+ $('stCount').textContent=own.length?`${own.length} en stock · ${nDb} Miyuki · ${own.length-nDb-nC-nX} DMC${nX?' · '+nX+' autres marques':''} · ${nC} perso`:'';
  drawWheel();$('stList').innerHTML=own.length?own.map(p=>row(p,'st')).join(''):'<li class="empty">Ton stock est vide. Cherche une référence ou colle ta liste.</li>'}
-const row=(p,k)=>`<li><i style="background:${p.hex}"${p.set==='db'?' class="bead"':''}></i><div><b>${esc(lbl(p))}</b><small>${esc(p.custom?'Perso · '+(p.set==='db'?'perle':'fil')+(p.brand?' · '+p.brand:''):(p.set==='db'?'Miyuki Delica 11/0 · ':'DMC · ')+p.name)}</small></div><button class="add${STOCK.has(p.code)?' on':''}" data-${k}="${esc(p.code)}" aria-label="${STOCK.has(p.code)?'Retirer du':'Ajouter au'} stock">${STOCK.has(p.code)?'✓':'+'}</button></li>`;
+const row=(p,k)=>`<li><i style="background:${p.hex}"${p.set==='db'?' class="bead"':''}></i><div><b>${esc(lbl(p))}</b><small>${esc(p.custom?'Perso · '+(p.set==='db'?'perle':'fil')+(p.brand?' · '+p.brand:''):p.ext?p.brand+' · '+p.name:(p.set==='db'?'Miyuki Delica 11/0 · ':'DMC · ')+p.name)}</small></div><button class="add${STOCK.has(p.code)?' on':''}" data-${k}="${esc(p.code)}" aria-label="${STOCK.has(p.code)?'Retirer du':'Ajouter au'} stock">${STOCK.has(p.code)?'✓':'+'}</button></li>`;
 $('cuOpen').onclick=()=>{const f=$('cuForm');f.hidden=!f.hidden;$('cuLast').disabled=!lastRGB;if(lastRGB)$('cuCol').value=hx(...lastRGB);if(!f.hidden)$('cuName').focus()};
 $('cuLast').onclick=()=>{if(lastRGB){$('cuCol').value=hx(...lastRGB);toast('Couleur de la dernière mesure reprise')}};
 $('cuSave').onclick=()=>{const name=$('cuName').value.trim().slice(0,40);if(!name){$('cuName').focus();return}
@@ -357,7 +368,7 @@ function renderPal(){const cur=curPal();
  $('palSel').innerHTML=S.list.map(p=>`<option value="${esc(p.id)}"${p.id===S.cur?' selected':''}>${esc(p.name)} (${p.items.length})</option>`).join('');
  $('palName').value=cur.name;
  $('palItems').innerHTML=cur.items.length?cur.items.map((it,i)=>{const p=byCode.get(it.code);const hex=p?p.hex:'#ccc';
-  return `<li><i style="background:${hex}"${p&&p.set==='db'?' class="bead"':''}></i><div><b>${esc(p?lbl(p):it.code)}</b><small>${esc(p?(p.set==='db'?'Miyuki Delica 11/0 · ':'')+p.name:'')}</small></div><button class="x" data-i="${i}" aria-label="Retirer ${esc(it.code)}">×</button></li>`}).join('')
+  return `<li><i style="background:${hex}"${p&&p.set==='db'?' class="bead"':''}></i><div><b>${esc(p?lbl(p):it.code)}</b><small>${esc(p?(p.ext?p.brand+' · ':p.set==='db'&&!p.custom?'Miyuki Delica 11/0 · ':'')+p.name:'')}</small></div><button class="x" data-i="${i}" aria-label="Retirer ${esc(it.code)}">×</button></li>`}).join('')
   :'<li class="empty">Touche « + » à côté d’une teinte pour l’ajouter à ce projet.</li>';
  $('palCount').textContent=cur.items.length+(cur.items.length>1?' teintes':' teinte');$('tabBadge').textContent=cur.items.length||'';$('palLabel').textContent=cur.name;
  document.querySelectorAll('#res .add').forEach(b=>{const on=cur.items.some(x=>x.code===b.dataset.code);b.classList.toggle('on',on);b.textContent=on?'✓':'+';b.setAttribute('aria-label',(on?'Retirer ':'Ajouter ')+b.dataset.code+(on?' du':' au')+' projet')})}
@@ -375,7 +386,7 @@ let delArm=0;$('palDel').onclick=()=>{const b=$('palDel');
  if(!S.list.length)S.list=[{id:uid(),name:'Mon projet',items:[]}];S.cur=S.list[0].id;save();renderPal();toast('« '+n+' » supprimé')};
 $('palItems').onclick=e=>{const b=e.target.closest('.x');if(!b)return;const cur=curPal(),it=cur.items[+b.dataset.i];if(it){cur.items.splice(+b.dataset.i,1);save();renderPal()}};
 const asText=p=>p.name+'\n'+p.items.map(it=>{const d=byCode.get(it.code);return d?lbl(d)+' – '+d.name:it.code}).join('\n');
-const asCSV=p=>'code;gamme;nom;hex\n'+p.items.map(it=>{const d=byCode.get(it.code);return [it.code,d?(d.set==='db'?'Miyuki Delica 11/0':'DMC Mouliné'):'',d?d.name:'',d?d.hex:''].join(';')}).join('\n')+'\n';
+const asCSV=p=>'code;gamme;nom;hex\n'+p.items.map(it=>{const d=byCode.get(it.code);return [it.code,d?(d.ext?d.brand:d.custom?(d.brand||'Générique'):d.set==='db'?'Miyuki Delica 11/0':'DMC Mouliné'):'',d?d.name:'',d?d.hex:''].join(';')}).join('\n')+'\n';
 $('palCopy').onclick=async()=>{try{await navigator.clipboard.writeText(asText(curPal()));toast('Liste copiée')}catch(e){toast('Copie impossible ici')}};
 $('palCsv').onclick=()=>{const p=curPal();try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+asCSV(p)],{type:'text/csv'}));a.download='trueshade-'+p.name.replace(/[^\wÀ-ſ-]+/g,'-').toLowerCase()+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){toast('Téléchargement impossible ici : utilise « Copier »')}};
 $('palImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=await f.text();
@@ -536,9 +547,9 @@ function imSheet(ix,showAlt){const sh=$('imSheet');document.querySelectorAll('#i
  if(ix===null||ix<0||!IM){sh.hidden=true;imOpen=-1;return}imOpen=ix;const r=IM.maps[SET][IM.k].list[ix];if(!r){sh.hidden=true;return}
  const L=lab(...hexRGB(r.hex)),fam=SET==='db'?'perles':'fils';
  const alt=P.filter(p=>p.set===SET&&(!p.disc||STOCK.has(p.code))).map(p=>({p,d:de00(L,p.lab)})).sort((a,b)=>a.d-b.d).slice(0,8);
- const brand=p=>p.custom?(p.brand||'Générique'):p.set==='db'?'Miyuki Delica 11/0':'DMC Mouliné';
+ const brand=p=>p.ext?p.brand:p.custom?(p.brand||'Générique'):p.set==='db'?'Miyuki Delica 11/0':'DMC Mouliné';
  sh.innerHTML=`<div class="shh"><i style="background:${r.hex}"></i><div><small>Teinte de l’image · ${Math.round(r.s*100)||'<1'} %</small><button class="hex" id="imHex" aria-expanded="${!!showAlt}">${r.hex.toUpperCase()} <span>${showAlt?'▾':'›'}</span></button></div><button class="x" id="imX" aria-label="Fermer">×</button></div>`+
- (showAlt?`<p class="shs">${fam==='perles'?'Perles':'Fils'} les plus proches, toutes marques de l’appli</p><ul class="items">${alt.map(({p,d})=>`<li${STOCK.has(p.code)?' class="mine"':''}><i style="background:${p.hex}"${p.set==='db'?' class="bead"':''}></i><div><b>${esc(lbl(p))}${p.code===r.p.code?' <em class="own">choisie</em>':''}${STOCK.has(p.code)?' <em class="own">Stock</em>':''}</b><small>${esc(brand(p))} · ΔE ${d.toFixed(1)}</small></div>${(()=>{const on=curPal().items.some(x=>x.code===p.code);return `<button class="add${on?' on':''}" data-code="${esc(p.code)}" aria-label="Ajouter au projet">${on?'✓':'+'}</button>`})()}</li>`).join('')}</ul>`:
+ (showAlt?`<p class="shs">${fam==='perles'?'Perles':'Fils'} les plus proches, toutes marques de l’appli</p><ul class="items">${alt.map(({p,d})=>`<li${STOCK.has(p.code)?' class="mine"':''}><i style="background:${p.hex}"${p.set==='db'?' class="bead"':''}></i><div><b>${esc(lbl(p))}${p.code===r.p.code?' <em class="own">choisie</em>':''}${STOCK.has(p.code)?' <em class="own">Stock</em>':''}</b><small>${esc(brand(p))}${p.ext?' · '+esc(p.name):''} · ΔE ${d.toFixed(1)}</small></div>${(()=>{const on=curPal().items.some(x=>x.code===p.code);return `<button class="add${on?' on':''}" data-code="${esc(p.code)}" aria-label="Ajouter au projet">${on?'✓':'+'}</button>`})()}</li>`).join('')}</ul>`:
  `<p class="shs">Retenue : <b>${esc(lbl(r.p))}</b> · ΔE ${r.d.toFixed(1)}. Touche le code pour voir les ${fam} proches.</p>`);
  sh.hidden=false;renderPal()}
 $('imRes').onclick=e=>{const li=e.target.closest('li[data-ix]');if(!li)return;const ix=+li.dataset.ix;imSheet(ix===imOpen?null:ix)};
@@ -554,11 +565,21 @@ $('imSave').onclick=()=>{if(!IM)return;const cur=IM.maps[SET][IM.k];const d=new 
 function imSetChanged(){document.querySelectorAll('#imSet button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===SET));if(IM&&document.body.dataset.tab==='img'){imAnalyse();imRender()}}
 document.querySelectorAll('#imSet button').forEach(b=>b.onclick=()=>setSet(b.dataset.s));
 
+
+function renderExt(){$('xList').innerHTML=EXT.length?EXT.map(c=>`<li><i style="background:linear-gradient(135deg,${c.items.slice(0,40).filter((x,i)=>i%10===0).map(x=>x[2]).join(',')})"></i><div><b>${esc(c.brand)}</b><small>${c.items.length} ${c.kind==='fil'?'fils':'perles'} · sur cet appareil</small></div><button class="small" data-xdel="${esc(c.id)}">Retirer</button></li>`).join(''):'<li class="empty">Aucun catalogue ajouté.</li>'}
+$('xImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());
+ if(j.format!=='trueshade-catalogue-1'||!Array.isArray(j.items)||!j.brand)throw 0;const id='x'+String(j.brand).toLowerCase().replace(/\W+/g,'');
+ const old=EXT.find(c=>c.id===id);if(old){dropExt(id);EXT=EXT.filter(c=>c.id!==id)}
+ const cat={id,brand:String(j.brand).slice(0,30),kind:j.kind==='fil'?'fil':'perle',items:j.items.filter(x=>Array.isArray(x)&&x.length>=3).map(x=>[String(x[0]).slice(0,30),String(x[1]).slice(0,80),String(x[2])])};
+ EXT.push(cat);try{localStorage.setItem(XKEY,JSON.stringify(EXT))}catch(e){EXT.pop();toast('Mémoire du navigateur pleine');return}
+ addExt(cat);renderExt();renderStock();if(lastRGB)match(lastRGB);if(IM)IM.maps={};toast(cat.items.length+' références '+cat.brand+' ajoutées')}catch(err){toast('Fichier de catalogue non reconnu')}};
+$('xList').onclick=e=>{const b=e.target.closest('[data-xdel]');if(!b)return;const id=b.dataset.xdel;dropExt(id);EXT=EXT.filter(c=>c.id!==id);try{localStorage.setItem(XKEY,JSON.stringify(EXT))}catch(e){}
+ renderExt();renderStock();if(lastRGB)match(lastRGB);toast('Catalogue retiré')};
 function tab(t){document.body.dataset.tab=t;if(t==='stk')requestAnimationFrame(drawWheel);if(t==='img'&&IM){imAnalyse();imRender()}document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t?'page':'false'))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $('toPal').onclick=()=>tab('pal');
 document.querySelectorAll('#setSw button').forEach(b=>b.onclick=()=>setSet(b.dataset.s));
-tab('mes');setState('idle');setSet(SET);step();renderPal();renderStock();
+tab('mes');setState('idle');setSet(SET);step();renderPal();renderStock();renderExt();
 
 }
 </script>
