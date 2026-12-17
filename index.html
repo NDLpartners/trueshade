@@ -21,7 +21,15 @@ header{height:52px;display:flex;align-items:center;justify-content:center;paddin
 .pane{position:absolute;inset:0;display:none;padding:12px 16px;max-width:720px;margin:0 auto}
 body[data-tab=mes] #mes,body[data-tab=pal] #pal,body[data-tab=inf] #inf,body[data-tab=stk] #stock{display:flex;flex-direction:column}
 #pal,#inf,#stock{overflow-y:auto;gap:12px}
-#stHits:empty{display:none}#stCount{color:var(--mut);font-size:12px;font-weight:500;padding-left:4px}#stCount:empty{display:none}
+#stHits:empty{display:none}
+.wcard{flex:none;background:var(--surf);backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);border-radius:22px;box-shadow:var(--sh);padding:10px 12px 12px}
+#wheel{display:block;width:100%;max-width:380px;aspect-ratio:1;margin:0 auto;cursor:pointer;touch-action:manipulation}
+.lwrap{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mut);margin:6px 0 2px}
+#lstrip{position:relative;flex:1;height:22px;border-radius:11px;background:linear-gradient(90deg,#111,#777 50%,#fff);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.15)}
+#lstrip i{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 0 0 2.5px rgba(29,29,31,.4)}#lstrip i.dmc{border-radius:2px}
+#wTip{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 10px;align-items:center;margin:8px 0 0;font-size:13px}#wTip i{grid-row:1/3;width:28px;height:28px;border-radius:8px}#wTip small{color:var(--mut)}
+#wSum{font-size:12px;color:var(--mut);margin:6px 0 0;text-align:center}
+.wopt{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:13px;margin-top:8px}.wopt label{display:flex;align-items:center;gap:6px;min-height:32px}.wopt input{accent-color:var(--acc);width:18px;height:18px}#stCount{color:var(--mut);font-size:12px;font-weight:500;padding-left:4px}#stCount:empty{display:none}
 .paste{background:var(--surf);backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);border-radius:16px;padding:4px 14px;box-shadow:var(--sh);flex:none}.paste summary{min-height:40px;display:flex;align-items:center;font-weight:600;font-size:14px;cursor:pointer}
 .paste textarea{width:100%;font:15px Inter,system-ui,sans-serif;border:0;border-radius:12px;padding:10px;background:light-dark(#fff,#222);color:var(--ink);margin:4px 0 8px;resize:vertical}.paste button{margin-bottom:10px}
 #res li.mine{box-shadow:var(--sh),0 0 0 1.5px var(--mint)}#res li.mine:first-child{box-shadow:var(--sh),0 0 0 2px #5fbfa5}
@@ -128,16 +136,28 @@ input[type=color]{width:52px;height:44px;border:0;border-radius:12px;background:
 </section>
 <section class="pane" id="stock" aria-label="Stock">
 <h2>Mon stock</h2>
-<p class="warn">Les références que tu possèdes remontent en tête des résultats, avec la mention « En stock », si leur écart reste raisonnable (ΔE sous 10).</p>
+<div class="wcard"><canvas id="wheel" aria-label="Roue chromatique du stock"></canvas>
+<div class="lwrap"><span>sombre</span><div id="lstrip"></div><span>clair</span></div>
+<p id="wTip" hidden></p>
+<p id="wSum"></p>
+<div class="wopt"><label><input type="checkbox" id="wAll"> Catalogue en fond</label><label><input type="checkbox" id="wBoth"> Perles et fils ensemble</label></div>
+</div>
+<details class="paste"><summary>Lire la roue</summary><p class="warn">Angle = teinte (OKLCh). Distance au centre = saturation : zone 1 neutres (blanc, gris, noir, cristal), 2 sourdes, 3 franches mais douces, 4 très vives. Rond = perle, carré = fil. La bande dessous place chaque référence selon sa clarté. Le viseur noir montre la dernière couleur mesurée : s’il tombe dans un vide, tu n’as rien de proche. Touche un point pour voir sa référence.</p></details>
 <div class="palrow"><select id="stScope" aria-label="Gamme"><option value="db">Miyuki Delica</option><option value="dmc">DMC</option></select><input type="text" id="stQ" placeholder="Numéro ou nom, ex. 856" aria-label="Chercher une référence" autocomplete="off" style="flex:2 1 160px"></div>
 <ul class="items" id="stHits"></ul>
+<button id="cuOpen" class="small" style="flex:none">+ Article perso (autre marque)</button>
+<div id="cuForm" class="paste" hidden>
+<p class="warn" style="margin:10px 0">Pour une perle ou un fil d’une autre marque (Veritas, Action…) : mesure-le d’abord dans Mesurer, puis reprends la couleur ici.</p>
+<div class="palrow" style="flex-wrap:wrap"><input type="text" id="cuName" placeholder="Nom, ex. Rocaille rose" maxlength="40" style="flex:2 1 150px"><input type="text" id="cuBrand" value="Générique" placeholder="Marque" maxlength="30" style="flex:1 1 100px"></div>
+<div class="palrow" style="margin:8px 0 10px;flex-wrap:wrap"><select id="cuKind" style="flex:1 1 100px"><option value="perle">Perle</option><option value="fil">Fil</option></select><input type="color" id="cuCol" value="#c8434e" aria-label="Couleur"><button id="cuLast" class="small">Dernière mesure</button><button id="cuSave" class="small btn main">Enregistrer</button></div>
+</div>
 <details class="paste"><summary>Coller une liste de références</summary>
 <textarea id="stPaste" rows="4" placeholder="DB 856, DB 75, 310, 3865…"></textarea>
 <button id="stAdd" class="small">Ajouter au stock</button></details>
 <span id="stCount"></span>
 <ul class="items" id="stList"></ul>
 <div class="exp"><button id="stCopy" class="small">Copier mon stock</button><button id="stClear" class="small">Vider</button></div>
-<p class="warn">Le stock reste dans ce navigateur. Seules les Delica 11/0 et les fils DMC sont reconnus pour l’instant.</p>
+<p class="warn">Le stock reste dans ce navigateur. Les Delica 11/0 et les fils DMC sont reconnus par leur numéro ; le reste s’ajoute en article perso, avec la couleur mesurée.</p>
 </section>
 <section class="pane" id="inf" aria-label="Infos">
 <h2>Réglages</h2>
@@ -148,7 +168,7 @@ input[type=color]{width:52px;height:44px;border:0;border-radius:12px;background:
 <p class="warn">Résultat indicatif, à vérifier sur un nuancier DMC réel : la lumière, l’appareil et la brillance du fil faussent la couleur, et les teintes de référence sont approximatives. ΔE (CIEDE2000) : sous 2, écart à peine visible ; de 2 à 5, visible côte à côte ; au-delà, autre teinte.</p>
 
 <p class="cred">Perles : 1 212 teintes Miyuki Delica 11/0 en production (les 76 références arrêtées sont exclues). Couleur = moyenne de la photo officielle Miyuki de chaque perle : la teinte est juste, la nuance approximative ; les finitions métallisées, galvanisées, AB et doublées argent ne se résument pas à une couleur. Les rocailles rondes ne sont pas encore couvertes. Fils : 489 teintes DMC Mouliné Spécial, valeurs communautaires. Données : craft-color-codes par <a href="https://makebead.com/">MakeBead</a> (CC BY 4.0), noms en anglais. Typographie Inter (SIL OFL 1.1). Outil non affilié à DMC.</p>
-<p class="ver">TrueShade v1.12 · 17/12/2026<br>© 2026</p>
+<p class="ver">TrueShade v1.13 · 17/12/2026<br>© 2026</p>
 </section>
 </div>
 <nav aria-label="Sections"><button data-t="mes"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Mesurer</button><button data-t="pal"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg>Palettes<span id="tabBadge"></span></button><button data-t="stk"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>Stock</button><button data-t="inf"><svg class="li" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Infos</button></nav>
@@ -186,8 +206,8 @@ return s.map(v=>v/Math.max(1,k.length))}
 
 const byCode=new Map(P.map(p=>[p.code,p]));
 const SETS={db:'Perles Miyuki Delica',dmc:'Fils DMC'};
-const lbl=p=>p.set==='db'?p.code.replace(/^DB0*(\d)/,'DB $1'):'DMC '+p.code;
-const short=p=>p.set==='db'?p.code.replace(/^DB0*(\d)/,'DB $1'):p.code;
+const lbl=p=>p.custom?p.name:p.set==='db'?p.code.replace(/^DB0*(\d)/,'DB $1'):'DMC '+p.code;
+const short=p=>p.custom?(p.name.length>10?p.name.slice(0,9)+'…':p.name):p.set==='db'?p.code.replace(/^DB0*(\d)/,'DB $1'):p.code;
 let SET='db';try{if(localStorage.getItem('trueshade.set')==='dmc')SET='dmc'}catch(e){}
 let lastRGB=null;
 function setSet(v){SET=v;try{localStorage.setItem('trueshade.set',v)}catch(e){}
@@ -198,21 +218,34 @@ const ONLINE='https://ndlpartners.github.io/trueshade/';
 const onlineLink=`<a href="${ONLINE}" target="_blank" rel="noopener">ouvre TrueShade en ligne</a>`;
 
 /* ---------- Palettes (localStorage) ---------- */
+/* ---------- Articles perso ---------- */
+const CKEY='trueshade.custom.v1';let CUST=[];
+try{const a=JSON.parse(localStorage.getItem(CKEY));if(Array.isArray(a))CUST=a}catch(e){}
+function addCustObj(c){const n=parseInt(c.hex.slice(1),16);const p={set:c.kind==='fil'?'dmc':'db',custom:true,code:c.id,name:c.name,hex:c.hex,disc:false,lab:lab(n>>16,n>>8&255,n&255)};P.push(p);byCode.set(p.code,p);return p}
+CUST.forEach(c=>{addCustObj(c).brand=c.brand||''});
+const saveCust=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CUST))}catch(e){}};
 /* ---------- Stock ---------- */
 const SKEY='trueshade.stock.v1';let STOCK=new Set();
 try{const a=JSON.parse(localStorage.getItem(SKEY));if(Array.isArray(a))STOCK=new Set(a.filter(c=>byCode.has(c)))}catch(e){}
+CUST.forEach(c=>STOCK.add(c.id));
 const saveStock=()=>{try{localStorage.setItem(SKEY,JSON.stringify([...STOCK]))}catch(e){}};
 const norm=t=>{t=String(t).trim().replace(/^DMC[\s-]*/i,'');const m=t.match(/^DB[\s-]*(\d{1,4})$/i);if(m)return 'DB'+m[1].padStart(4,'0');return t.toUpperCase()==='BLANC'?'BLANC':t};
-function toggleStock(code){if(STOCK.has(code))STOCK.delete(code);else STOCK.add(code);saveStock();renderStock();if(lastRGB)match(lastRGB)}
+function toggleStock(code){const pc=byCode.get(code);if(pc&&pc.custom&&STOCK.has(code)){CUST=CUST.filter(c=>c.id!==code);saveCust();P.splice(P.indexOf(pc),1);byCode.delete(code);STOCK.delete(code);saveStock();renderStock();if(lastRGB)match(lastRGB);toast('« '+pc.name+' » supprimé');return}
+ if(STOCK.has(code))STOCK.delete(code);else STOCK.add(code);saveStock();renderStock();if(lastRGB)match(lastRGB)}
 function renderStock(){const q=$('stQ').value.trim().toLowerCase(),sc=$('stScope').value;
- const pool=P.filter(p=>p.set===sc&&!p.disc);
+ const pool=P.filter(p=>p.set===sc&&!p.disc&&!p.custom);
  let hits=q?pool.filter(p=>short(p).toLowerCase().replace(/\s/g,'').includes(q.replace(/\s|^db/g,''))||p.code.toLowerCase()===q||p.name.toLowerCase().includes(q)).slice(0,40):[];
  $('stHits').innerHTML=q?(hits.length?hits.map(p=>row(p,'st')).join(''):'<li class="empty">Aucune référence trouvée.</li>'):'';
  const own=[...STOCK].map(c=>byCode.get(c)).filter(Boolean).sort((a,b)=>a.set.localeCompare(b.set)||a.code.localeCompare(b.code,undefined,{numeric:true}));
- const nDb=own.filter(p=>p.set==='db').length;
- $('stCount').textContent=own.length?`${own.length} en stock · ${nDb} Miyuki · ${own.length-nDb} DMC`:'';
- $('stList').innerHTML=own.length?own.map(p=>row(p,'st')).join(''):'<li class="empty">Ton stock est vide. Cherche une référence ou colle ta liste.</li>'}
-const row=(p,k)=>`<li><i style="background:${p.hex}"${p.set==='db'?' class="bead"':''}></i><div><b>${esc(lbl(p))}</b><small>${esc((p.set==='db'?'Miyuki Delica 11/0 · ':'DMC · ')+p.name)}</small></div><button class="add${STOCK.has(p.code)?' on':''}" data-${k}="${esc(p.code)}" aria-label="${STOCK.has(p.code)?'Retirer du':'Ajouter au'} stock">${STOCK.has(p.code)?'✓':'+'}</button></li>`;
+ const nDb=own.filter(p=>p.set==='db'&&!p.custom).length,nC=own.filter(p=>p.custom).length;
+ $('stCount').textContent=own.length?`${own.length} en stock · ${nDb} Miyuki · ${own.length-nDb-nC} DMC · ${nC} perso`:'';
+ drawWheel();$('stList').innerHTML=own.length?own.map(p=>row(p,'st')).join(''):'<li class="empty">Ton stock est vide. Cherche une référence ou colle ta liste.</li>'}
+const row=(p,k)=>`<li><i style="background:${p.hex}"${p.set==='db'?' class="bead"':''}></i><div><b>${esc(lbl(p))}</b><small>${esc(p.custom?'Perso · '+(p.set==='db'?'perle':'fil')+(p.brand?' · '+p.brand:''):(p.set==='db'?'Miyuki Delica 11/0 · ':'DMC · ')+p.name)}</small></div><button class="add${STOCK.has(p.code)?' on':''}" data-${k}="${esc(p.code)}" aria-label="${STOCK.has(p.code)?'Retirer du':'Ajouter au'} stock">${STOCK.has(p.code)?'✓':'+'}</button></li>`;
+$('cuOpen').onclick=()=>{const f=$('cuForm');f.hidden=!f.hidden;$('cuLast').disabled=!lastRGB;if(lastRGB)$('cuCol').value=hx(...lastRGB);if(!f.hidden)$('cuName').focus()};
+$('cuLast').onclick=()=>{if(lastRGB){$('cuCol').value=hx(...lastRGB);toast('Couleur de la dernière mesure reprise')}};
+$('cuSave').onclick=()=>{const name=$('cuName').value.trim().slice(0,40);if(!name){$('cuName').focus();return}
+ const c={id:'X'+Date.now().toString(36),name,brand:$('cuBrand').value.trim().slice(0,30)||'Générique',kind:$('cuKind').value,hex:$('cuCol').value};
+ CUST.push(c);saveCust();const p=addCustObj(c);p.brand=c.brand;STOCK.add(c.id);saveStock();$('cuName').value='';$('cuBrand').value='Générique';$('cuForm').hidden=true;renderStock();if(lastRGB)match(lastRGB);toast('« '+name+' » ajouté au stock')};
 $('stQ').oninput=renderStock;$('stScope').onchange=renderStock;
 $('stock').onclick=e=>{const b=e.target.closest('[data-st]');if(b)toggleStock(b.dataset.st)};
 $('stAdd').onclick=()=>{const toks=$('stPaste').value.split(/[\n,;\t]+|\s{2,}/).map(norm).filter(Boolean);let ok=0,bad=[];
@@ -221,6 +254,51 @@ $('stAdd').onclick=()=>{const toks=$('stPaste').value.split(/[\n,;\t]+|\s{2,}/).
 $('stCopy').onclick=async()=>{try{await navigator.clipboard.writeText([...STOCK].map(c=>lbl(byCode.get(c))).join('\n'));toast('Stock copié')}catch(e){toast('Copie impossible ici')}};
 let stClr=0;$('stClear').onclick=()=>{const b=$('stClear');if(!stClr){stClr=setTimeout(()=>{stClr=0;b.textContent='Vider'},3000);b.textContent='Confirmer ?';return}
  clearTimeout(stClr);stClr=0;b.textContent='Vider';STOCK.clear();saveStock();renderStock();if(lastRGB)match(lastRGB)};
+
+/* ---------- Roue chromatique du stock (OKLCh) ---------- */
+function oklch(hex){const n=parseInt(hex.slice(1),16),r=lin(n>>16),g=lin(n>>8&255),b=lin(n&255);
+ let l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+ const L=.2104542553*l+.793617785*m-.0040720468*s,A=1.9779984951*l-2.428592205*m+.4505937099*s,B=.0259040371*l+.7827717662*m-.808675766*s;
+ return[L,Math.hypot(A,B),(Math.atan2(B,A)*180/Math.PI+360)%360]}
+function okrgb(L,C,h){const a=C*Math.cos(h*Math.PI/180),b=C*Math.sin(h*Math.PI/180);
+ const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;
+ const R=4.0767416621*l-3.3077115913*m+.2309699292*s,G=-1.2684380046*l+2.6097574011*m-.3413193965*s,B=-.0041960863*l-.7034186147*m+1.707614701*s;
+ const ok=[R,G,B].every(v=>v>=-.002&&v<=1.002);return[unlin(R),unlin(G),unlin(B),ok]}
+const rOf=C=>C<.035?C/.035*.08:Math.min(C/.25,1)*.85+.08;
+const FAM=[['rouge','c8102e'],['orange','e8701a'],['jaune','e0b020'],['vert-jaune','9acd32'],['vert','2e9a3e'],['turquoise','12a3a3'],['bleu','2050c0'],['violet','7a3fb0'],['rose','e0408a']];
+let wBg=null,wDots=[],wSel=null;
+function wheelBg(S){const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),im=x.createImageData(S,S),R=S/2;/*bg*/
+ for(let j=0;j<S;j++)for(let i=0;i<S;i++){const dx=(i-R)/R,dy=(R-j)/R,rr=Math.hypot(dx,dy);if(rr>1)continue;
+  const h=(Math.atan2(dy,dx)*180/Math.PI+360)%360;let C=rr<.08?rr/.08*.035:(rr-.08)/.85*.25;
+  let o=okrgb(.8,C,h);if(!o[3]){let lo=0,hi=C;for(let k=0;k<14;k++){const m=(lo+hi)/2;okrgb(.8,m,h)[3]?lo=m:hi=m}o=okrgb(.8,lo,h)}
+  const p=4*(j*S+i);im.data[p]=o[0];im.data[p+1]=o[1];im.data[p+2]=o[2];im.data[p+3]=rr>.985?Math.round(255*(1-rr)/.015*.45):115}
+ x.putImageData(im,0,0);return c}
+function drawWheel(){const cv=$('wheel');if(!cv||document.body.dataset.tab!=='stk')return;const W=cv.clientWidth;if(!W)return;
+ const dpr=Math.min(2,devicePixelRatio||1),S=Math.round(W*dpr);if(cv.width!==S){cv.width=cv.height=S;wBg=null}
+ if(!wBg)wBg=wheelBg(S);const x=cv.getContext('2d'),R=S/2,pad=S*.11,Rw=R-pad;x.clearRect(0,0,S,S);
+ x.drawImage(wBg,pad,pad,S-2*pad,S-2*pad);
+ x.strokeStyle='rgba(29,29,31,.16)';x.lineWidth=dpr;for(const rr of[.08,.3,.6,.93]){x.beginPath();x.arc(R,R,rr*Rw,0,7);x.stroke()}
+ x.font=`600 ${11*dpr}px Inter,system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';
+ for(const[n,h]of FAM){const t=oklch('#'+h)[2]*Math.PI/180;const c=Math.cos(t),tw=x.measureText(n).width;let tx=R+c*(Rw+pad*.2)+c*tw/2;tx=Math.max(tw/2+2,Math.min(S-tw/2-2,tx));x.fillStyle='rgba(29,29,31,.55)';x.fillText(n,tx,R-Math.sin(t)*(Rw+pad*.45))}x.textAlign='center';
+ const za=248*Math.PI/180;[['1',0],['2',.19],['3',.45],['4',.78]].forEach(([n,rr])=>{const px=R+Math.cos(za)*rr*Rw,py=R-Math.sin(za)*rr*Rw;x.fillStyle='#1d1d1f';x.beginPath();x.arc(px,py,8*dpr,0,7);x.fill();x.fillStyle='#fff';x.font=`700 ${10*dpr}px Inter,sans-serif`;x.fillText(n,px,py+.5)});
+ const sc=$('stScope').value,all=$('wAll').checked;wDots=[];
+ const put=(p,ghost)=>{const[L,C,h]=oklch(p.hex),rr=rOf(C),t=h*Math.PI/180,px=R+Math.cos(t)*rr*Rw,py=R-Math.sin(t)*rr*Rw;
+  if(ghost){x.fillStyle='rgba(29,29,31,.16)';x.beginPath();x.arc(px,py,1.6*dpr,0,7);x.fill();return}
+  const rad=5.5*dpr;x.fillStyle=p.hex;x.strokeStyle=L>.6?'rgba(29,29,31,.75)':'#fff';x.lineWidth=1.5*dpr;x.beginPath();
+  if(p.set==='dmc')x.rect(px-rad*.85,py-rad*.85,rad*1.7,rad*1.7);else x.arc(px,py,rad,0,7);x.fill();x.stroke();wDots.push({p,px:px/dpr,py:py/dpr,L,C,h})};
+ if(all)P.filter(p=>p.set===sc&&!p.disc&&!STOCK.has(p.code)).forEach(p=>put(p,true));
+ [...STOCK].map(c=>byCode.get(c)).filter(p=>p&&(p.set===sc||$('wBoth').checked)).forEach(p=>put(p,false));
+ if(lastRGB){const[L,C,h]=oklch(hx(...lastRGB)),rr=rOf(C),t=h*Math.PI/180,px=R+Math.cos(t)*rr*Rw,py=R-Math.sin(t)*rr*Rw;x.strokeStyle='#1d1d1f';x.lineWidth=2*dpr;x.beginPath();x.arc(px,py,10*dpr,0,7);x.stroke();x.beginPath();x.moveTo(px-15*dpr,py);x.lineTo(px-6*dpr,py);x.moveTo(px+6*dpr,py);x.lineTo(px+15*dpr,py);x.moveTo(px,py-15*dpr);x.lineTo(px,py-6*dpr);x.moveTo(px,py+6*dpr);x.lineTo(px,py+15*dpr);x.stroke()}
+ if(wSel){const d=wDots.find(o=>o.p===wSel);if(d){x.strokeStyle='#2b44d1';x.lineWidth=2.5*dpr;x.beginPath();x.arc(d.px*dpr,d.py*dpr,10*dpr,0,7);x.stroke()}}
+ // bande de clarté
+ const st=$('lstrip');st.innerHTML=wDots.map(d=>`<i style="left:${(d.L*100).toFixed(1)}%;background:${d.p.hex}" class="${d.p.set}" title="${esc(lbl(d.p))}"></i>`).join('');
+ const zones=[0,0,0,0];wDots.forEach(d=>{const rr=rOf(d.C);zones[rr<.08?0:rr<.3?1:rr<.6?2:3]++});
+ $('wSum').textContent=wDots.length?`${wDots.length} références · zone 1 : ${zones[0]} · zone 2 : ${zones[1]} · zone 3 : ${zones[2]} · zone 4 : ${zones[3]}`:'Ajoute des références à ton stock pour les voir sur la roue.'}
+$('wheel').addEventListener('click',e=>{const b=$('wheel').getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;let best=null,bd=18;
+ for(const d of wDots){const dd=Math.hypot(d.px-mx,d.py-my);if(dd<bd){bd=dd;best=d}}
+ wSel=best?best.p:null;$('wTip').innerHTML=best?`<i style="background:${best.p.hex}"${best.p.set==='db'?' class="bead"':''}></i><b>${esc(lbl(best.p))}</b><small>${esc(best.p.name)} · clarté ${Math.round(best.L*100)} · zone ${rOf(best.C)<.08?1:rOf(best.C)<.3?2:rOf(best.C)<.6?3:4}</small>`:'';$('wTip').hidden=!best;drawWheel()});
+['wAll','wBoth'].forEach(id=>$(id).onchange=drawWheel);
+new ResizeObserver(()=>drawWheel()).observe($('wheel'));
 
 const KEY='trueshade.palettes.v1';
 let S;
@@ -341,7 +419,7 @@ function manual(v){v=v.trim().replace(/^#?/,'#');if(!/^#[0-9a-f]{6}$/i.test(v))r
  $('pickCol').value=v.toLowerCase();$('hexIn').value=v.toLowerCase();$('sw').style.background=v;$('sw').classList.remove('raw');match([n>>16,n>>8&255,n&255]);tab('mes')}
 $('pickCol').oninput=e=>manual(e.target.value);$('goHex').onclick=()=>manual($('hexIn').value);$('hexIn').onkeydown=e=>{if(e.key==='Enter')manual(e.target.value)};
 
-function tab(t){document.body.dataset.tab=t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t?'page':'false'))}
+function tab(t){document.body.dataset.tab=t;if(t==='stk')requestAnimationFrame(drawWheel);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t?'page':'false'))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $('toPal').onclick=()=>tab('pal');
 document.querySelectorAll('#setSw button').forEach(b=>b.onclick=()=>setSet(b.dataset.s));
