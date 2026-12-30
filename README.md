@@ -24,7 +24,7 @@ Voir [charte.html](charte.html) : logo, palette, typographies, pictogrammes et m
 
 ## Timed
 
-Le dossier [journal/](journal/) contient une seconde application, indépendante de TrueShade : chronomètre, jours de broderie et photos de fin de séance. Elle s'installe sur l'écran d'accueil et fonctionne hors connexion. Les données restent sur l'appareil ; l'onglet Journal permet de les sauvegarder et de les réimporter dans un fichier `.zip`.
+Le dossier [journal/](journal/) contient une seconde application, indépendante de TrueShade : chronomètre, jours de broderie, photos de fin de séance et suivi de la progression. Elle s'installe sur l'écran d'accueil et fonctionne hors connexion. Les données restent sur l'appareil ; l'onglet Journal permet de les sauvegarder et de les réimporter dans un fichier `.zip`.
 
 ## Source des couleurs
 
