@@ -39,9 +39,9 @@ main{width:100%;max-width:560px;margin:0 auto;padding:12px 16px 8px;min-height:0
 .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
 .big{min-height:56px;border-radius:18px;font-size:17px;box-shadow:var(--sh)}
 .dark{background:#1d1d1f;color:#fff}.rose{background:linear-gradient(120deg,var(--pink),var(--coral))}.ciel{background:linear-gradient(120deg,var(--sky),var(--lil))}
-nav{width:calc(100% - 24px);max-width:536px;margin:0 auto 10px;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:24px;background:var(--surf);box-shadow:var(--sh)}
-nav button{background:none;min-height:48px;border-radius:18px}nav [aria-current=page]{background:linear-gradient(120deg,var(--mint),var(--sky))}
-#journal{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+nav{width:calc(100% - 24px);max-width:536px;margin:0 auto 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px;border-radius:24px;background:var(--surf);box-shadow:var(--sh)}
+nav button{padding:0;font-size:15px;background:none;min-height:48px;border-radius:18px}nav [aria-current=page]{background:linear-gradient(120deg,var(--mint),var(--sky))}
+#journal,#prog{height:100%;margin:0 -16px;padding:0 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.top h2{margin:0;font-size:32px;letter-spacing:-.03em;line-height:1.05}
 #grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0}
 #grid button{display:block;width:100%;aspect-ratio:3/4;padding:0;border-radius:14px;overflow:hidden;position:relative;box-shadow:var(--sh)}
@@ -72,6 +72,23 @@ textarea{resize:vertical;min-height:64px}
 @media(display-mode:standalone){main{padding-top:18px}}
 #sav{background:var(--surf);border-radius:20px;padding:14px;margin:18px 0 8px;display:grid;gap:10px}#sav p{margin:0;font-size:14px;color:var(--mut)}#sav button{background:#fff}#sav .dark{background:#1d1d1f}
 .in{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+#prog h3{margin:0 0 10px;font-size:18px;letter-spacing:-.01em}
+.card{background:var(--surf);border-radius:22px;padding:14px;margin-bottom:12px;box-shadow:var(--sh)}.card p{margin:0;font-size:14px;color:var(--mut)}
+#pPct{font-size:56px;line-height:1;font-weight:700;letter-spacing:-.04em;margin:0 0 6px;color:var(--ink)}#pBar{height:12px;border-radius:6px;background:#e9e2ef;margin:0 0 10px;overflow:hidden}#pBar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#f08bb5,#8b5fd0)}
+#pEst{color:var(--ink);font-size:16px}#pEst+p{margin-top:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:#efe8f2;margin-bottom:10px}.seg button{border-radius:12px;background:none;padding:0 6px}.seg [aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+#stage{position:relative;border-radius:16px;overflow:hidden;background:#efe8f2;aspect-ratio:4/3;max-height:58vh;width:100%}
+#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#stage.cmp{touch-action:pan-y;cursor:ew-resize}#stage.cmp img{object-fit:cover;pointer-events:none;user-select:none;-webkit-user-select:none}
+#cut{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.5);pointer-events:none}
+.lab{position:absolute;top:10px;padding:3px 9px;border-radius:10px;background:rgba(20,15,25,.72);color:#fff;font-size:13px;font-weight:600;pointer-events:none}
+#labA{left:10px}#labB{right:10px}
+#pCap{margin:10px 0 0!important;color:var(--ink)!important;min-height:1.4em}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:8px}.ctl button{background:#1d1d1f;color:#fff}
+input[type=range]{min-height:44px;padding:0;border:0;background:none;accent-color:#8b5fd0}
+select{width:100%;min-height:46px;border:1px solid #cfc6d6;border-radius:13px;padding:0 10px;background:#fff;font-size:16px;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+#cv{display:block;width:100%;height:210px;touch-action:pan-y}#cv text{font-size:13px;fill:#5f5f66}
+.pct{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:12px;align-items:center}
 @media(max-height:600px){#week i{width:20px;height:20px}.day p{margin:0;font-size:14px}#chrono{gap:6px}.big{min-height:48px}}
 </style>
 </head>
@@ -101,13 +118,26 @@ textarea{resize:vertical;min-height:64px}
  <div id="sav"><p id="savT"></p><button class="dark" id="savB">Préparer une sauvegarde</button><button id="impB">Importer un journal</button><input type="file" id="impF" accept=".zip,application/zip" hidden></div>
  <p id="space"></p>
 </section>
+<section id="prog" hidden>
+ <div class="top"><h2>Progression</h2></div>
+ <div class="card"><p id="pPct"></p><div id="pBar"><i></i></div><p id="pEst"></p><p id="pHow"></p></div>
+ <div class="card" id="cPh"><h3>L’évolution en photos</h3>
+  <div class="seg" id="seg"><button id="mPlay" aria-pressed="true">Défiler</button><button id="mCmp" aria-pressed="false">Avant / après</button></div>
+  <div id="stage"><img id="iB" alt=""><img id="iA" alt="" hidden><div id="cut" hidden></div><span class="lab" id="labA" hidden></span><span class="lab" id="labB" hidden></span></div>
+  <p id="pCap" aria-live="polite"></p>
+  <div class="ctl" id="cPlay"><button id="play">Lire</button><input type="range" id="pos" min="0" value="0" aria-label="Choisir le jour"></div>
+  <div id="cCmp" hidden><input type="range" id="wipe" min="0" max="100" value="50" aria-label="Déplacer la limite entre avant et après"><div class="two"><label>Avant<select id="sA"></select></label><label>Après<select id="sB"></select></label></div></div>
+  <p id="pTip" style="margin-top:10px"></p></div>
+ <div class="card" id="cCv"><h3>Avancement selon les heures brodées</h3><svg id="cv" role="img"></svg><p id="cvT" aria-live="polite"></p></div>
+</section>
 </main>
-<nav><button id="tC" aria-current="page">Chrono</button><button id="tJ">Journal</button></nav>
+<nav><button id="tC" aria-current="page">Chrono</button><button id="tP">Progression</button><button id="tJ">Journal</button></nav>
 
 <dialog id="dForm" aria-labelledby="fT"><form class="in" id="form">
  <h2 id="fT">Fin de séance</h2>
  <label id="pick"><span id="pickT">Prendre ou choisir une photo</span><img id="pImg" alt="Aperçu de la photo" hidden><input type="file" id="file" accept="image/*"></label>
  <div class="f3"><label>Jour<input type="date" id="fDay" required></label><label>Heures<input type="number" id="fH" min="0" max="23" inputmode="numeric"></label><label>Minutes<input type="number" id="fM" min="0" max="59" inputmode="numeric"></label></div>
+ <div><label for="fP">Avancement de l’ouvrage, en % (facultatif)</label><div class="pct"><input type="range" id="fR" min="0" max="100" aria-label="Avancement en pourcentage"><input type="number" id="fP" min="0" max="100" inputmode="numeric" placeholder="–"></div></div>
  <label>Note (facultatif)<textarea id="fNote" rows="2" maxlength="1000"></textarea></label>
  <p class="err" id="fErr" role="alert" hidden></p>
  <button class="big dark" id="fSave">Enregistrer</button>
@@ -179,7 +209,7 @@ function draw(){
   if(ready){
     $('jour').textContent=ds.size?'Jour '+ds.size:'Jour 1';
     const sec=a.reduce((x,s)=>x+(s.dur||0),0);
-    $('tot').textContent=before?plur(before,'jour')+' de broderie, '+hm(sec)+' au total':'Lance le chrono pour commencer.';
+    $('tot').textContent=before?plur(before,'jour')+' de broderie, '+hm(sec)+' au total'+(lastPct()?', '+lastPct().pct+' %':''):'Lance le chrono pour commencer.';
     if(before&&!ds.has(today)&&!t)$('jour').textContent='Jour '+(before+1);
   }
   const mon=new Date();mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
@@ -189,7 +219,7 @@ function draw(){
   if(t)$('pause').textContent=t.on?'Pause':'Reprendre';
   $('etat').textContent=t?(t.on?'en cours':'en pause'):'';
   $('go').disabled=$('pause').disabled=$('fin').disabled=$('addS').disabled=$('proj').disabled=!ready;
-  tick();drawGrid();
+  tick();drawGrid();drawProg();
 }
 setInterval(()=>{if(app.t&&app.t.on)tick()},500);
 let seen=iso(new Date());
@@ -215,9 +245,9 @@ function drawGrid(){
     if(s.thumb||s.photo){const i=new Image();i.loading='lazy';i.alt='';files.url(s.thumb||s.photo).then(u=>{if(u)i.src=u});b.append(i)}else b.className='no';
     c.textContent='Jour '+numOf(s)+', '+hm(s.dur||0);b.append(c);b.onclick=()=>openView(s.id);li.append(b);return li}));
 }
-function tab(j){$('chrono').hidden=j;$('journal').hidden=!j;$('tJ').toggleAttribute('aria-current',j);$('tC').toggleAttribute('aria-current',!j);
-  if(j)$('tJ').setAttribute('aria-current','page');else $('tC').setAttribute('aria-current','page');if(j)space()}
-$('tC').onclick=()=>tab(false);$('tJ').onclick=()=>tab(true);
+function tab(k){for(const[n,b]of[['chrono','tC'],['prog','tP'],['journal','tJ']]){$(n).hidden=n!==k;if(n===k)$(b).setAttribute('aria-current','page');else $(b).removeAttribute('aria-current')}
+  if(k==='journal')space();if(k==='prog')drawProg();else stop()}
+$('tC').onclick=()=>tab('chrono');$('tP').onclick=()=>tab('prog');$('tJ').onclick=()=>tab('journal');
 async function space(){if(!assets)return;try{const u=(await assets.list()).usage,mo=n=>n>1e9?(n/1e9).toFixed(1).replace('.',',')+' Go':Math.round(n/1e6)+' Mo';
   $('space').textContent='Place occupée sur l’iPhone : '+mo(u.bytes)}catch{}}
 
@@ -243,6 +273,7 @@ function openForm(f){
   form=f;photo=null;prep=null;$('file').value='';err('');
   $('fT').textContent={end:'Fin de séance',add:'Ajouter une séance',edit:'Modifier la séance'}[f.mode];
   $('fDay').value=f.day;$('fDay').max=iso(new Date());$('fH').value=Math.floor(Math.round(f.dur/60)/60);$('fM').value=Math.round(f.dur/60)%60;$('fNote').value=f.note||'';
+  const lp=lastPct();$('fP').value=f.pct??'';$('fR').value=f.pct??(lp?lp.pct:0);
   f.h0=$('fH').value;f.m0=$('fM').value;
   $('fDrop').hidden=f.mode!=='end';$('fDrop').textContent='Ne pas garder';
   $('pImg').hidden=!f.thumb;$('pickT').hidden=!!f.thumb;if(f.thumb)files.url(f.thumb).then(u=>{if(form===f&&!prep&&u)$('pImg').src=u});
@@ -266,7 +297,7 @@ $('form').onsubmit=async e=>{
   try{
     if(prep){b.textContent='Préparation de la photo…';await prep.catch(()=>{});if(!photo)throw{own:'La photo n’a pas pu être lue.'}}
     const dur=$('fH').value===f.h0&&$('fM').value===f.m0?f.dur:Math.min(86399,Math.max(0,(+$('fH').value||0)*3600+(+$('fM').value||0)*60));
-    const base={day:$('fDay').value,dur,note:$('fNote').value.trim()};
+    const base={day:$('fDay').value,dur,pct:$('fP').value===''?null:Math.min(100,Math.max(0,Math.round(+$('fP').value))),note:$('fNote').value.trim()};
     b.textContent='Enregistrement…';
     // La séance est notée avant la photo : un envoi raté ne perd jamais le temps brodé.
     if(!f.id){
@@ -284,7 +315,7 @@ $('form').onsubmit=async e=>{
       const s={project:cur().id,...old,...base,id:f.id,photo:hd,thumb:th};
       if(!sess.some(x=>x.id===s.id))sess.push(s);
     }
-    $('dForm').close();tab(true);if(f.mode==='end'&&photo)openView(f.id);
+    $('dForm').close();tab('journal');if(f.mode==='end'&&photo)openView(f.id);
   }catch(x){
     const c=x&&x.code;
     err(x&&x.own||(c==='quota_or_state'?'La séance est notée, mais l’espace photo est plein. Libère de la place sur l’iPhone, puis réessaie.':f.id?'La séance est notée, mais la photo n’a pas été enregistrée. Touche Enregistrer pour réessayer.':errDb(x)));
@@ -295,7 +326,7 @@ $('addS').onclick=()=>openForm({mode:'add',day:iso(new Date()),dur:3600,note:''}
 /* ---- détail ---- */
 async function openView(id){
   const s=sess.find(x=>x.id===id);if(!s)return;view=id;blobs=null;
-  $('vT').textContent='Jour '+numOf(s);$('vInfo').textContent=nice(s.day)+', '+hm(s.dur||0);
+  $('vT').textContent='Jour '+numOf(s);$('vInfo').textContent=nice(s.day)+', '+hm(s.dur||0)+(s.pct!=null?', '+s.pct+' %':'');
   $('vNote').textContent=s.note||'';$('vNote').hidden=!s.note;$('vDel').textContent='Supprimer';
   $('vImg').hidden=!s.photo;$('vImg').removeAttribute('src');if(s.photo){files.url(s.photo).then(u=>{if(view===id&&u)$('vImg').src=u});$('vImg').alt='Broderie au jour '+numOf(s)}
   $('vDl').hidden=!s.photo||!dl;$('vIg').disabled=$('vHd').disabled=true;$('vHint').hidden=!s.photo;
@@ -314,6 +345,64 @@ $('vEdit').onclick=()=>{const s=sess.find(x=>x.id===view);$('dView').close();if(
 $('vDel').onclick=async()=>{const s=sess.find(x=>x.id===view);if(!s)return;
   if($('vDel').textContent==='Supprimer'){$('vDel').textContent='Confirmer';return}
   try{await db.doc('sessions/'+s.id).delete();for(const x of[s.photo,s.thumb])if(x&&assets)assets.delete(x).catch(()=>{});$('dView').close();toast('Séance supprimée.')}catch(e){toast(errDb(e))}};
+
+/* ---- progression ---- */
+$('fR').oninput=()=>$('fP').value=$('fR').value;$('fP').oninput=()=>{if($('fP').value!=='')$('fR').value=$('fP').value};
+const order=()=>mine().slice().sort((a,b)=>a.day.localeCompare(b.day)||a.start-b.start);
+/* Chaque avancement noté, avec les heures cumulées jusqu'à cette séance incluse. */
+function steps(){let h=0;return order().flatMap(s=>{h+=(s.dur||0)/3600;return s.pct==null?[]:[{pct:s.pct,h,s}]})}
+function lastPct(){return steps().pop()}
+let phs=[],pSig='',cmp=false,playing=0,shown=0;
+const hrs=h=>h<10?(Math.round(h*2)/2+' h').replace('.5 h',' h 30'):Math.round(h)+' h';
+const cap=s=>'Jour '+numOf(s)+', '+dayD(s.day).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+(s.pct!=null?', '+s.pct+' %':'');
+function stop(){playing++;$('play').textContent='Lire'}
+function drawProg(){
+  if($('prog').hidden||!ready)return;
+  const st=steps(),l=st[st.length-1],tot=order().reduce((x,s)=>x+(s.dur||0),0);
+  $('pPct').textContent=l?l.pct+' %':'– %';$('pBar').firstChild.style.width=(l?l.pct:0)+'%';
+  $('pEst').textContent=!l?'Aucun avancement noté pour '+cur().name+'.':l.pct>=100?'Ouvrage terminé en '+hm(tot)+'.':l.pct>=3&&l.h>0?'Encore environ '+hrs(l.h*(100-l.pct)/l.pct)+' de broderie.':hm(tot)+' brodées jusqu’ici.';
+  $('pHow').textContent=!l?'À la fin d’une séance, indique le pourcentage brodé à vue d’œil. Pour une séance passée : Journal, puis Modifier.':l.pct>=100?'':l.pct>=3?'Estimation d’après '+hrs(l.h)+' brodées pour '+l.pct+' %, en supposant un rythme constant.':'Le temps restant s’affichera à partir de 3 %.';
+  const a=order().filter(s=>s.photo),k=JSON.stringify(a.map(s=>[s.id,s.photo,s.day,s.pct,numOf(s)]));
+  if(k!==pSig){pSig=k;stop();phs=a;$('pos').max=Math.max(0,a.length-1);$('pos').value=a.length-1;
+    for(const[i,d]of[['sA',0],['sB',a.length-1]]){$(i).replaceChildren(...a.map((s,n)=>new Option('Jour '+numOf(s)+' ('+s.day.slice(8)+'/'+s.day.slice(5,7)+')',n)));$(i).value=d}
+    const two=a.length>1;if(!two)cmp=false;$('seg').hidden=!two;$('stage').hidden=$('pCap').hidden=!a.length;
+    $('pTip').textContent=two?'Pour une belle évolution, cadre toujours l’ouvrage de la même façon.':(a.length?'Il faut une deuxième photo':'Il faut des photos')+' pour voir l’évolution. Tu peux aussi en ajouter aux séances passées : Journal, puis Modifier.';
+    mode()}
+  chart(st);
+}
+function mode(){stop();$('mPlay').setAttribute('aria-pressed',!cmp);$('mCmp').setAttribute('aria-pressed',cmp);$('stage').classList.toggle('cmp',cmp);
+  for(const i of['iA','cut','labA','labB','cCmp'])$(i).hidden=!cmp;$('pCap').hidden=cmp||!phs.length;$('cPlay').hidden=cmp||phs.length<2;cmp?compare():show(+$('pos').value)}
+/* Charge puis décode avant d'afficher, pour éviter tout clignotement. */
+async function put(img,s){const u=await files.url(s.photo);if(!u)return null;const t=new Image();t.src=u;await t.decode().catch(()=>{});img.src=u;return t}
+const ratio=t=>{if(t&&t.naturalWidth)$('stage').style.aspectRatio=t.naturalWidth+'/'+t.naturalHeight};
+async function show(i){const s=phs[i];if(!s)return;const n=++shown,u=await files.url(s.photo);if(n!==shown||cmp)return;const t=new Image();t.src=u||'';await t.decode().catch(()=>{});if(n!==shown||cmp)return;
+  if(u)$('iB').src=u;ratio(t);$('iB').alt=cap(s);$('pCap').textContent=u?cap(s):'Photo introuvable sur cet appareil.';$('pos').value=i;$('pos').setAttribute('aria-valuetext',cap(s))}
+async function compare(){shown++;const a=phs[$('sA').value],b=phs[$('sB').value];if(!a||!b)return;$('labA').textContent='Jour '+numOf(a);$('labB').textContent='Jour '+numOf(b);
+  $('iA').alt='Avant : '+cap(a);$('iB').alt='Après : '+cap(b);wipe();const[,t]=await Promise.all([put($('iA'),a),put($('iB'),b)]);if(cmp)ratio(t)}
+function wipe(){const v=$('wipe').value;$('iA').style.clipPath=`inset(0 ${100-v}% 0 0)`;$('cut').style.left=v+'%'}
+$('mPlay').onclick=()=>{cmp=false;mode()};$('mCmp').onclick=()=>{cmp=true;mode()};
+$('sA').onchange=$('sB').onchange=compare;$('wipe').oninput=wipe;$('pos').oninput=()=>{stop();show(+$('pos').value)};
+{const drag=e=>{const b=$('stage').getBoundingClientRect();$('wipe').value=Math.max(0,Math.min(100,(e.clientX-b.left)/b.width*100));wipe()};
+$('stage').onpointerdown=e=>{if(cmp){$('stage').setPointerCapture(e.pointerId);drag(e)}};$('stage').onpointermove=e=>{if(cmp&&$('stage').hasPointerCapture(e.pointerId))drag(e)}}
+$('play').onclick=async()=>{if($('play').textContent==='Arrêter')return stop();stop();const me=playing;$('play').textContent='Arrêter';
+  for(let i=+$('pos').value>=phs.length-1?0:+$('pos').value;i<phs.length;i++){await show(i);if(me!==playing)return;await new Promise(r=>setTimeout(r,900));if(me!==playing)return}stop()};
+let cvPts=[],cvW=0;
+function chart(st=steps()){
+  $('cCv').hidden=!st.length;if(!st.length)return;
+  const v=$('cv'),W=v.clientWidth||320,H=210,L=44,R=14,T=12,B=30,pts=[{h:0,pct:0},...st];cvW=W;
+  const top=[10,20,50,100].find(x=>x>=Math.max(...pts.map(p=>p.pct))),mh=Math.max(1,st[st.length-1].h);
+  const step=[.5,1,2,5,10,20,50,100,200,500].find(x=>mh/x<=4.5)||1000,x=h=>L+h/mh*(W-L-R),y=q=>H-B-q/top*(H-T-B);
+  let g='';for(const q of[0,top/2,top])g+=`<line x1="${L}" x2="${W-R}" y1="${y(q)}" y2="${y(q)}" stroke="${q?'#e4dcea':'#a79eb0'}"/><text x="${L-8}" y="${y(q)+4}" text-anchor="end">${String(q).replace('.',',')} %</text>`;
+  for(let h=0;h<=mh+1e-9;h+=step)g+=`<text x="${x(h)}" y="${H-8}" text-anchor="${h?(x(h)>W-R-16?'end':'middle'):'start'}">${String(h).replace('.',',')} h</text>`;
+  cvPts=st.map(p=>({...p,x:x(p.h),y:y(p.pct)}));
+  v.innerHTML=g+`<polyline points="${pts.map(p=>x(p.h)+','+y(p.pct)).join(' ')}" fill="none" stroke="#7b4fc4" stroke-width="2" stroke-linejoin="round"/>`+
+    cvPts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="5" fill="#7b4fc4" stroke="#fff" stroke-width="2"/>`).join('')+`<line id="cvL" y1="${T}" y2="${H-B}" stroke="#1d1d1f" stroke-dasharray="3 3" visibility="hidden"/>`;
+  v.setAttribute('viewBox',`0 0 ${W} ${H}`);v.setAttribute('aria-label','Avancement : '+st.map(p=>p.pct+' % après '+hrs(p.h)).join(', '));
+  $('cvT').textContent='Touche la courbe pour lire une séance.';
+}
+$('cv').onpointerdown=$('cv').onpointermove=e=>{if(!cvPts.length)return;const X=e.clientX-$('cv').getBoundingClientRect().left,p=cvPts.reduce((a,b)=>Math.abs(b.x-X)<Math.abs(a.x-X)?b:a),l=$('cvL');
+  l.setAttribute('x1',p.x);l.setAttribute('x2',p.x);l.setAttribute('visibility','visible');$('cvT').textContent=cap(p.s)+', après '+hrs(p.h)+' de broderie'};
+new ResizeObserver(()=>{if(!$('prog').hidden&&ready&&$('cv').clientWidth&&$('cv').clientWidth!==cvW)chart()}).observe($('cv'));
 
 /* ---- ouvrages ---- */
 function drawP(){
@@ -362,7 +451,7 @@ $('impF').onchange=async()=>{
     for(const p of j.projects||[])if(okId(p.id)&&!projs.some(x=>x.id===p.id))await db.doc('projects/'+p.id).set({name:String(p.name).slice(0,60),at:+p.at||0});
     for(const s of j.sessions||[]){
       if(!okId(s.id)||!/^\d{4}-\d\d-\d\d$/.test(s.day)||!okId(s.project)||sess.some(x=>x.id===s.id))continue;
-      const o={day:s.day,dur:+s.dur||0,note:String(s.note||''),start:+s.start||0,project:s.project,photo:null,thumb:null};
+      const o={day:s.day,dur:+s.dur||0,pct:typeof s.pct==='number'?Math.min(100,Math.max(0,s.pct)):null,note:String(s.note||''),start:+s.start||0,project:s.project,photo:null,thumb:null};
       for(const k of['photo','thumb']){const e=okId(s[k])&&z['photos/'+s[k]+'.jpg'];if(e){await files.put(s[k],new Blob([await e.arrayBuffer()],{type:'image/jpeg'}));o[k]=s[k]}}
       await db.doc('sessions/'+s.id).set(o);n++;
     }
