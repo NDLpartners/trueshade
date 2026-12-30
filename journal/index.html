@@ -2,11 +2,11 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Jours de broderie</title>
+<title>Timed</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="description" content="Chronomètre, jours de broderie et photos de fin de séance. Les données restent sur l’appareil.">
 <meta name="theme-color" content="#f7f3ec">
-<meta name="apple-mobile-web-app-title" content="Broderie">
+<meta name="apple-mobile-web-app-title" content="Timed">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <style>
 :root{--ink:#1d1d1f;--mut:#5f5f66;--surf:rgba(255,255,255,.76);--line:rgba(0,0,0,.09);--acc:#2b44d1;--red:#b3261e;
@@ -350,7 +350,7 @@ $('savB').onclick=async()=>{
   b.disabled=true;b.textContent='Préparation…';
   try{const at=Date.now(),parts=[{name:'journal.json',blob:new Blob([JSON.stringify({format:'jours-de-broderie-1',cur:app.cur,sessions:sess,projects:projs},null,1)])}];
     for(const id of new Set(sess.flatMap(s=>[s.photo,s.thumb]).filter(Boolean))){const f=await files.get(id);if(f)parts.push({name:'photos/'+id+'.jpg',blob:f})}
-    zip={filename:'Jours de broderie '+iso(new Date())+'.zip',data:await Zip.write(parts),at};b.textContent='Enregistrer la sauvegarde';
+    zip={filename:'Timed '+iso(new Date())+'.zip',data:await Zip.write(parts),at};b.textContent='Enregistrer la sauvegarde';
   }catch{toast('La sauvegarde n’a pas pu être préparée.');b.textContent='Préparer une sauvegarde'}finally{b.disabled=false}
 };
 $('impB').onclick=()=>$('impF').click();
@@ -368,7 +368,7 @@ $('impF').onchange=async()=>{
     }
     if(!app.t&&okId(j.cur)&&!mine().length)await saveApp({...app,cur:j.cur});
     toast(n?plur(n,'séance')+(n>1?' importées.':' importée.'):'Rien de nouveau dans ce fichier.');savInfo();space();
-  }catch(e){toast(e&&e.code==='quota_or_state'?'Plus assez de place sur l’iPhone.':'Ce fichier n’est pas une sauvegarde de Jours de broderie.')}
+  }catch(e){toast(e&&e.code==='quota_or_state'?'Plus assez de place sur l’iPhone.':'Ce fichier n’est pas une sauvegarde de Timed.')}
 };
 /* ---- installation ---- */
 if(!(navigator.standalone||matchMedia('(display-mode:standalone)').matches)){$('inst').hidden=false;

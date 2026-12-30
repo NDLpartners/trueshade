@@ -22,7 +22,7 @@ Les résultats sont **indicatifs**. La couleur mesurée dépend de la lumière, 
 
 Voir [charte.html](charte.html) : logo, palette, typographies, pictogrammes et motifs. Typographies libres sous SIL OFL 1.1 : Abril Fatface (TypeTogether), Sacramento (Astigmatic) et Alegreya Sans (Huerta Tipográfica), chargées depuis Google Fonts. Tous les dessins sont originaux.
 
-## Jours de broderie
+## Timed
 
 Le dossier [journal/](journal/) contient une seconde application, indépendante de TrueShade : chronomètre, jours de broderie et photos de fin de séance. Elle s'installe sur l'écran d'accueil et fonctionne hors connexion. Les données restent sur l'appareil ; l'onglet Journal permet de les sauvegarder et de les réimporter dans un fichier `.zip`.
 
