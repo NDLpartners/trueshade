@@ -89,6 +89,13 @@ select{width:100%;min-height:46px;border:1px solid #cfc6d6;border-radius:13px;pa
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 #cv{display:block;width:100%;height:210px;touch-action:pan-y}#cv text{font-size:13px;fill:#5f5f66}
 .pct{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:12px;align-items:center}
+#cBox{display:grid;place-items:center;background:#1d1a20;margin:0 -16px;padding:18px 0;overflow:hidden}
+#cSt{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:move}#cropCv{display:block;width:100%;height:100%}
+#cR{position:absolute;outline:2px solid #fff;box-shadow:0 0 0 4000px rgba(15,10,20,.6);background:linear-gradient(90deg,transparent 33.2%,rgba(255,255,255,.45) 33.2% 33.5%,transparent 33.5% 66.5%,rgba(255,255,255,.45) 66.5% 66.8%,transparent 66.8%),linear-gradient(transparent 33.2%,rgba(255,255,255,.45) 33.2% 33.5%,transparent 33.5% 66.5%,rgba(255,255,255,.45) 66.5% 66.8%,transparent 66.8%)}
+#cR i{position:absolute;width:22px;height:22px;border:5px solid #fff}#cR i:nth-child(1){left:-3px;top:-3px;border-right:0;border-bottom:0}#cR i:nth-child(2){right:-3px;top:-3px;border-left:0;border-bottom:0}#cR i:nth-child(3){left:-3px;bottom:-3px;border-right:0;border-top:0}#cR i:nth-child(4){right:-3px;bottom:-3px;border-left:0;border-top:0}
+#cRa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#cRa button{padding:0}.in #cRa [aria-pressed=true]{background:#1d1d1f;color:#fff}
+.str{display:grid;grid-template-columns:auto minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:14px;font-weight:600}.str input{min-height:44px;padding:0;border:0;background:none;accent-color:#8b5fd0}.str output{text-align:right;font-variant-numeric:tabular-nums}
+.in .row button{padding:0 8px}
 @media(max-height:600px){#week i{width:20px;height:20px}.day p{margin:0;font-size:14px}#chrono{gap:6px}.big{min-height:48px}}
 </style>
 </head>
@@ -136,6 +143,7 @@ select{width:100%;min-height:46px;border:1px solid #cfc6d6;border-radius:13px;pa
 <dialog id="dForm" aria-labelledby="fT"><form class="in" id="form">
  <h2 id="fT">Fin de séance</h2>
  <label id="pick"><span id="pickT">Prendre ou choisir une photo</span><img id="pImg" alt="Aperçu de la photo" hidden><input type="file" id="file" accept="image/*"></label>
+ <button type="button" id="pCrop" hidden>Rogner ou pivoter</button>
  <div class="f3"><label>Jour<input type="date" id="fDay" required></label><label>Heures<input type="number" id="fH" min="0" max="23" inputmode="numeric"></label><label>Minutes<input type="number" id="fM" min="0" max="59" inputmode="numeric"></label></div>
  <div><label for="fP">Avancement de l’ouvrage, en % (facultatif)</label><div class="pct"><input type="range" id="fR" min="0" max="100" aria-label="Avancement en pourcentage"><input type="number" id="fP" min="0" max="100" inputmode="numeric" placeholder="–"></div></div>
  <label>Note (facultatif)<textarea id="fNote" rows="2" maxlength="1000"></textarea></label>
@@ -148,8 +156,20 @@ select{width:100%;min-height:46px;border:1px solid #cfc6d6;border-radius:13px;pa
  <h2 id="vT"></h2><img id="vImg" alt=""><p id="vInfo"></p><p id="vNote" style="color:var(--ink);white-space:pre-wrap"></p>
  <div class="row" id="vDl"><button class="rose" id="vIg">Pour Instagram</button><button class="ciel" id="vHd">En HD</button></div>
  <p id="vHint">Le menu de partage de l’iPhone propose les applis installées : Instagram, Photos, OneDrive…</p>
+ <button id="vCrop">Rogner ou pivoter la photo</button>
  <div class="row"><button id="vEdit">Modifier</button><button class="quiet" id="vDel">Supprimer</button></div>
  <button class="dark" id="vClose">Fermer</button>
+</div></dialog>
+
+<dialog id="dCrop" aria-labelledby="cT"><div class="in">
+ <h2 id="cT" tabindex="-1" autofocus style="outline:0">Rogner et pivoter</h2>
+ <div id="cBox"><div id="cSt"><canvas id="cropCv"></canvas><div id="cR"><i></i><i></i><i></i><i></i></div></div></div>
+ <div id="cRa"><button data-r="0" aria-pressed="true">Libre</button><button data-r="0.75">3:4</button><button data-r="1">1:1</button><button data-r="1.3333333333">4:3</button></div>
+ <div class="row"><button id="cL">↺ À gauche</button><button id="cD">À droite ↻</button></div>
+ <label class="str">Redresser<input type="range" id="cA" min="-15" max="15" step="0.5" value="0"><output id="cDeg">0°</output></label>
+ <p class="err" id="cErr" role="alert" hidden></p>
+ <button class="big dark" id="cOk">Valider</button>
+ <div class="row"><button id="cNo">Annuler</button><button id="cZ">Réinitialiser</button></div>
 </div></dialog>
 
 <dialog id="dProj" aria-labelledby="pT"><div class="in">
@@ -270,7 +290,7 @@ const fname=(s,x)=>(s.day+' Jour '+numOf(s)+' '+(list().find(p=>p.id===s.project
 /* ---- formulaire : fin, ajout, modification ---- */
 const err=m=>{$('fErr').textContent=m||'';$('fErr').hidden=!m};
 function openForm(f){
-  form=f;photo=null;prep=null;$('file').value='';err('');
+  form=f;$('pCrop').hidden=true;photo=null;prep=null;$('file').value='';err('');
   $('fT').textContent={end:'Fin de séance',add:'Ajouter une séance',edit:'Modifier la séance'}[f.mode];
   $('fDay').value=f.day;$('fDay').max=iso(new Date());$('fH').value=Math.floor(Math.round(f.dur/60)/60);$('fM').value=Math.round(f.dur/60)%60;$('fNote').value=f.note||'';
   const lp=lastPct();$('fP').value=f.pct??'';$('fR').value=f.pct??(lp?lp.pct:0);
@@ -280,10 +300,11 @@ function openForm(f){
   $('pick').hidden=!assets;$('fSave').disabled=false;$('fSave').textContent='Enregistrer';
   $('dForm').showModal();
 }
+const preview=b=>{const u=URL.createObjectURL(b);$('pImg').onload=()=>URL.revokeObjectURL(u);$('pImg').src=u;$('pImg').hidden=false;$('pickT').hidden=true};
 $('file').onchange=()=>{
-  const f=$('file').files[0];if(!f)return;err('');$('pickT').hidden=false;$('pImg').hidden=true;$('pickT').textContent='Préparation de la photo…';
+  const f=$('file').files[0];if(!f)return;err('');$('pickT').hidden=false;$('pImg').hidden=true;photo=null;$('pCrop').hidden=true;$('pickT').textContent='Préparation de la photo…';
   const p=prep=fromFile(f);
-  p.then(r=>{if(prep!==p)return;photo=r;const u=URL.createObjectURL(r.ig);$('pImg').onload=()=>URL.revokeObjectURL(u);$('pImg').src=u;$('pImg').hidden=false;$('pickT').hidden=true})
+  p.then(r=>{if(prep!==p)return;photo={...r,src:f,base:r,ed:null,orig:null};form.hdId=form.orId=null;preview(r.ig);$('pCrop').hidden=false})
    .catch(()=>{if(prep!==p)return;prep=null;err('Cette image n’a pas pu être lue. Essaie avec une autre photo.')})
    .finally(()=>$('pickT').textContent='Prendre ou choisir une photo');
 };
@@ -309,10 +330,11 @@ $('form').onsubmit=async e=>{
     if(photo){
       b.textContent='Enregistrement de la photo…';
       const old=sess.find(s=>s.id===f.id),hd=f.hdId||(f.hdId=(await assets.upload(photo.hd,{type:'image/jpeg'})).id);
-      const th=(await assets.upload(photo.th,{type:'image/jpeg'})).id;
-      await db.doc('sessions/'+f.id).update({photo:hd,thumb:th});
-      for(const x of[old?.photo,old?.thumb])if(x&&x!==hd)assets.delete(x).catch(()=>{});
-      const s={project:cur().id,...old,...base,id:f.id,photo:hd,thumb:th};
+      const orig=photo.orig?f.orId||(f.orId=(await assets.upload(photo.orig,{type:'image/jpeg'})).id):null;
+      const th=(await assets.upload(photo.th,{type:'image/jpeg'})).id,ed=photo.ed;
+      await db.doc('sessions/'+f.id).update({photo:hd,thumb:th,orig,ed});
+      for(const x of[old?.photo,old?.thumb,old?.orig])if(x&&x!==hd)assets.delete(x).catch(()=>{});
+      const s={project:cur().id,...old,...base,id:f.id,photo:hd,thumb:th,orig,ed};
       if(!sess.some(x=>x.id===s.id))sess.push(s);
     }
     $('dForm').close();tab('journal');if(f.mode==='end'&&photo)openView(f.id);
@@ -323,6 +345,82 @@ $('form').onsubmit=async e=>{
 };
 $('addS').onclick=()=>openForm({mode:'add',day:iso(new Date()),dur:3600,note:''});
 
+const getPhoto=id=>files.get(id);
+/* ---- rogner et pivoter ----
+   Cadre = image après quarts de tour. Le redressement agrandit juste assez pour ne laisser aucun coin vide.
+   ed = {q: quarts de tour, a: degrés, c: [x, y, l, h] en fractions du cadre} : appliqué à l'original, donc réversible. */
+let E=null;
+const ED0=()=>({q:0,a:0,c:[0,0,1,1]}),plain=e=>!e||(!e.q&&!e.a&&e.c.join()==='0,0,1,1');
+const okEd=e=>e&&[0,1,2,3].includes(e.q)&&Math.abs(e.a)<=15&&Array.isArray(e.c)&&e.c.length===4&&e.c.every(n=>typeof n==='number'&&n>=0&&n<=1)?{q:e.q,a:+e.a,c:e.c.slice()}:null;
+const frame=(w,h,q)=>q%2?[h,w]:[w,h];
+const grow=(w,h,a)=>{const r=Math.abs(a)*Math.PI/180;return Math.cos(r)+Math.max(w/h,h/w)*Math.sin(r)};
+/* Dessine la zone c du cadre, à l'échelle s (pixels de sortie par pixel du cadre). */
+function paint(cv,img,iw,ih,e,s,c=e.c){
+  const[w,h]=frame(iw,ih,e.q),k=grow(w,h,e.a);cv.width=Math.max(1,Math.round(w*c[2]*s));cv.height=Math.max(1,Math.round(h*c[3]*s));
+  const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
+  g.translate(-c[0]*w*s,-c[1]*h*s);g.scale(s,s);g.translate(w/2,h/2);g.rotate(e.a*Math.PI/180);g.scale(k,k);g.rotate(e.q*Math.PI/2);g.drawImage(img,-iw/2,-ih/2,iw,ih);
+}
+async function applyEd(blob,e){
+  const u=URL.createObjectURL(blob);
+  try{const i=await loadImg(u),iw=i.naturalWidth,ih=i.naturalHeight,[w,h]=frame(iw,ih,e.q),cv=document.createElement('canvas');
+    paint(cv,i,iw,ih,e,Math.min(1/grow(w,h,e.a),2160/Math.min(w*e.c[2],h*e.c[3])));
+    const hd=await toBlob(cv,.93);cv.width=cv.height=0;const v=URL.createObjectURL(hd);
+    try{const j=await loadImg(v);return{hd,ig:await scale(j,...IG),th:await scale(j,360,.8)}}finally{URL.revokeObjectURL(v)}
+  }finally{URL.revokeObjectURL(u)}
+}
+async function openCrop(blob,ed,done){
+  const u=URL.createObjectURL(blob);let i;try{i=await loadImg(u)}finally{URL.revokeObjectURL(u)}
+  const k=Math.min(1,1400/Math.max(i.naturalWidth,i.naturalHeight)),s=document.createElement('canvas');s.width=Math.round(i.naturalWidth*k);s.height=Math.round(i.naturalHeight*k);
+  s.getContext('2d').drawImage(i,0,0,s.width,s.height);
+  E={src:s,e:okEd(ed)||ED0(),r:0,done};$('cA').value=E.e.a;$('cErr').hidden=true;$('cOk').disabled=false;$('cOk').textContent='Valider';ratioUi();$('dCrop').showModal();$('dCrop').scrollTop=0;drawCrop();
+}
+function drawCrop(){
+  if(!E)return;const{src,e}=E,[w,h]=frame(src.width,src.height,e.q),B=$('cBox'),mw=B.clientWidth-48,mh=Math.max(190,innerHeight*.42),s=Math.min(mw/w,mh/h);
+  const st=$('cSt');st.style.width=w*s+'px';st.style.height=h*s+'px';paint($("cropCv"),src,src.width,src.height,e,Math.min(2,devicePixelRatio||1)*s,[0,0,1,1]);
+  $('cDeg').textContent=(e.a>0?'+':'')+String(e.a).replace('.',',')+'°';drawRect();
+}
+function drawRect(){const c=E.e.c,z=$('cR').style;z.left=c[0]*100+'%';z.top=c[1]*100+'%';z.width=c[2]*100+'%';z.height=c[3]*100+'%'}
+const ratioUi=()=>[...$('cRa').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===E.r));
+/* Rapport l/h voulu, converti en fractions du cadre. */
+const fr=()=>{const[w,h]=frame(E.src.width,E.src.height,E.e.q);return E.r*h/w};
+function fit(){if(!E.r)return;const f=fr(),[x,y,w,h]=E.e.c,cx=x+w/2,cy=y+h/2;let W=f>1?1:f,H=f>1?1/f:1;E.e.c=[Math.min(1-W,Math.max(0,cx-W/2)),Math.min(1-H,Math.max(0,cy-H/2)),W,H]}
+$('cRa').onclick=x=>{const b=x.target.closest('button');if(!b)return;E.r=+b.dataset.r;ratioUi();fit();drawRect()};
+const turn=d=>()=>{const c=E.e.c;E.e.q=(E.e.q+d+4)%4;E.e.c=d>0?[1-c[1]-c[3],c[0],c[3],c[2]]:[c[1],1-c[0]-c[2],c[3],c[2]];E.e.c=E.e.c.map(n=>Math.min(1,Math.max(0,n)));if(E.r)fit();drawCrop()};
+$('cL').onclick=turn(-1);$('cD').onclick=turn(1);
+$('cA').oninput=()=>{E.e.a=+$('cA').value;drawCrop()};
+$('cZ').onclick=()=>{E.e=ED0();E.r=0;$('cA').value=0;ratioUi();drawCrop()};
+{let d=null;const st=$('cSt'),lim=(n,a,b)=>Math.min(b,Math.max(a,n));
+st.onpointerdown=x=>{if(!E||d)return;const b=st.getBoundingClientRect(),px=(x.clientX-b.left)/b.width,py=(x.clientY-b.top)/b.height,[X,Y,W,H]=E.e.c,tx=30/b.width,ty=30/b.height;
+  const near=[[X,Y],[X+W,Y],[X,Y+H],[X+W,Y+H]].map(([a,o],i)=>({i,d:Math.hypot((px-a)*b.width,(py-o)*b.height),ok:Math.abs(px-a)<tx&&Math.abs(py-o)<ty})).filter(o=>o.ok).sort((a,o)=>a.d-o.d)[0];
+  if(!near&&(px<X||px>X+W||py<Y||py>Y+H))return;
+  d={id:x.pointerId,b,px,py,c:E.e.c.slice(),k:near?near.i:-1};st.setPointerCapture(x.pointerId);x.preventDefault()};
+st.onpointermove=x=>{if(!d||x.pointerId!==d.id||!E)return;const dx=(x.clientX-d.b.left)/d.b.width-d.px,dy=(x.clientY-d.b.top)/d.b.height-d.py,[X,Y,W,H]=d.c;
+  if(d.k<0)E.e.c=[lim(X+dx,0,1-W),lim(Y+dy,0,1-H),W,H];
+  else{const L=d.k%2===0,T=d.k<2,ax=L?X+W:X,ay=T?Y+H:Y,mw=L?ax:1-ax,mh=T?ay:1-ay;let w=lim(L?W-dx:W+dx,.1,mw),h=lim(T?H-dy:H+dy,.1,mh);
+    if(E.r){const f=fr();w=Math.min(Math.max(w,h*f),mw,mh*f);h=w/f}
+    E.e.c=[L?ax-w:ax,T?ay-h:ay,w,h]}
+  drawRect()};
+st.onpointerup=st.onpointercancel=()=>{d=null}}
+addEventListener('resize',()=>{if(E&&$('dCrop').open)drawCrop()});
+$('cNo').onclick=()=>{if(!$('cOk').disabled)$('dCrop').close()};
+$('dCrop').addEventListener('cancel',x=>{if($('cOk').disabled)x.preventDefault()});
+$('dCrop').addEventListener('close',()=>{E=null});
+$('cOk').onclick=async()=>{const b=$('cOk');b.disabled=true;b.textContent='Enregistrement…';$('cErr').hidden=true;
+  try{await E.done(E.e);$('dCrop').close()}catch(x){$('cErr').textContent=x&&x.code==='quota_or_state'?'Plus assez de place pour les photos.':'La photo n’a pas pu être enregistrée. Réessaie.';$('cErr').hidden=false}finally{b.disabled=false;b.textContent='Valider'}};
+/* En fin de séance : la photo qui vient d'être choisie. */
+$('pCrop').onclick=()=>{const p=photo,f=form;if(!p||busy)return;openCrop(p.src,p.ed,async e=>{
+  const r=plain(e)?p.base:await applyEd(p.src,e);if(form!==f||photo!==p)return;
+  photo={...r,src:p.src,base:p.base,ed:plain(e)?null:e,orig:plain(e)?null:p.base.hd};f.hdId=f.orId=null;preview(photo.ig)}).catch(()=>err('Cette photo n’a pas pu être ouverte.'))};
+/* Dans le journal : une photo déjà enregistrée. L'original est gardé pour pouvoir revenir en arrière. */
+$('vCrop').onclick=async()=>{const id=view,s=sess.find(x=>x.id===id);if(!s||!s.photo)return;
+  const src=await getPhoto(s.orig||s.photo).catch(()=>null);if(!src)return toast('La photo n’a pas pu être chargée.');if(view!==id)return;
+  openCrop(src,s.orig?s.ed:null,async e=>{
+    const o=s.orig||s.photo,back=plain(e);if(back&&!s.orig)return;
+    const r=await applyEd(src,back?ED0():e),th=(await assets.upload(r.th,{type:'image/jpeg'})).id,hd=back?o:(await assets.upload(r.hd,{type:'image/jpeg'})).id;
+    const u={photo:hd,thumb:th,orig:back?null:o,ed:back?null:e};await db.doc('sessions/'+id).update(u);
+    for(const x of[s.photo,s.thumb])if(x&&x!==o&&x!==hd)assets.delete(x).catch(()=>{});
+    const n=sess.find(x=>x.id===id);if(n)Object.assign(n,u);draw();if(view===id)openView(id)}).catch(()=>toast('La photo n’a pas pu être ouverte.'))};
+
 /* ---- détail ---- */
 async function openView(id){
   const s=sess.find(x=>x.id===id);if(!s)return;view=id;blobs=null;
@@ -330,7 +428,8 @@ async function openView(id){
   $('vNote').textContent=s.note||'';$('vNote').hidden=!s.note;$('vDel').textContent='Supprimer';
   $('vImg').hidden=!s.photo;$('vImg').removeAttribute('src');if(s.photo){files.url(s.photo).then(u=>{if(view===id&&u)$('vImg').src=u});$('vImg').alt='Broderie au jour '+numOf(s)}
   $('vDl').hidden=!s.photo||!dl;$('vIg').disabled=$('vHd').disabled=true;$('vHint').hidden=!s.photo;
-  $('dView').showModal();$('dView').scrollTop=0;
+  $('vCrop').hidden=!s.photo||!assets;
+  if(!$('dView').open)$('dView').showModal();$('dView').scrollTop=0;
   if(s.photo)try{
     const hd=await files.get(s.photo);if(!hd)throw 0;const u=URL.createObjectURL(hd);
     try{const ig=await scale(await loadImg(u),...IG);if(view!==id)return;blobs={hd,ig}}finally{URL.revokeObjectURL(u)}
@@ -344,7 +443,7 @@ $('vClose').onclick=()=>$('dView').close();$('dView').addEventListener('close',(
 $('vEdit').onclick=()=>{const s=sess.find(x=>x.id===view);$('dView').close();if(s)openForm({mode:'edit',...s})};
 $('vDel').onclick=async()=>{const s=sess.find(x=>x.id===view);if(!s)return;
   if($('vDel').textContent==='Supprimer'){$('vDel').textContent='Confirmer';return}
-  try{await db.doc('sessions/'+s.id).delete();for(const x of[s.photo,s.thumb])if(x&&assets)assets.delete(x).catch(()=>{});$('dView').close();toast('Séance supprimée.')}catch(e){toast(errDb(e))}};
+  try{await db.doc('sessions/'+s.id).delete();for(const x of[s.photo,s.thumb,s.orig])if(x&&assets)assets.delete(x).catch(()=>{});$('dView').close();toast('Séance supprimée.')}catch(e){toast(errDb(e))}};
 
 /* ---- progression ---- */
 $('fR').oninput=()=>$('fP').value=$('fR').value;$('fP').oninput=()=>{if($('fP').value!=='')$('fR').value=$('fP').value};
@@ -438,7 +537,7 @@ $('savB').onclick=async()=>{
   if(zip){const z=zip;try{await dl.save(z);try{localStorage.setItem('jb.sauvegarde',z.at)}catch{}zip=null;b.textContent='Préparer une sauvegarde';savInfo();toast('Sauvegarde transmise.')}catch(e){if(e.code!=='declined')toast('Le partage n’a pas fonctionné. Réessaie.')}return}
   b.disabled=true;b.textContent='Préparation…';
   try{const at=Date.now(),parts=[{name:'journal.json',blob:new Blob([JSON.stringify({format:'jours-de-broderie-1',cur:app.cur,sessions:sess,projects:projs},null,1)])}];
-    for(const id of new Set(sess.flatMap(s=>[s.photo,s.thumb]).filter(Boolean))){const f=await files.get(id);if(f)parts.push({name:'photos/'+id+'.jpg',blob:f})}
+    for(const id of new Set(sess.flatMap(s=>[s.photo,s.thumb,s.orig]).filter(Boolean))){const f=await files.get(id);if(f)parts.push({name:'photos/'+id+'.jpg',blob:f})}
     zip={filename:'Timed '+iso(new Date())+'.zip',data:await Zip.write(parts),at};b.textContent='Enregistrer la sauvegarde';
   }catch{toast('La sauvegarde n’a pas pu être préparée.');b.textContent='Préparer une sauvegarde'}finally{b.disabled=false}
 };
@@ -452,8 +551,8 @@ $('impF').onchange=async()=>{
     for(const s of j.sessions||[]){
       if(!okId(s.id)||!/^\d{4}-\d\d-\d\d$/.test(s.day)||!okId(s.project)||sess.some(x=>x.id===s.id))continue;
       const o={day:s.day,dur:+s.dur||0,pct:typeof s.pct==='number'?Math.min(100,Math.max(0,s.pct)):null,note:String(s.note||''),start:+s.start||0,project:s.project,photo:null,thumb:null};
-      for(const k of['photo','thumb']){const e=okId(s[k])&&z['photos/'+s[k]+'.jpg'];if(e){await files.put(s[k],new Blob([await e.arrayBuffer()],{type:'image/jpeg'}));o[k]=s[k]}}
-      await db.doc('sessions/'+s.id).set(o);n++;
+      for(const k of['photo','thumb','orig']){const e=okId(s[k])&&z['photos/'+s[k]+'.jpg'];if(e){await files.put(s[k],new Blob([await e.arrayBuffer()],{type:'image/jpeg'}));o[k]=s[k]}}
+      if(o.orig)o.ed=okEd(s.ed);await db.doc('sessions/'+s.id).set(o);n++;
     }
     if(!app.t&&okId(j.cur)&&!mine().length)await saveApp({...app,cur:j.cur});
     toast(n?plur(n,'séance')+(n>1?' importées.':' importée.'):'Rien de nouveau dans ce fichier.');savInfo();space();
